@@ -41,31 +41,56 @@
 }
 
 :root{
-  /* superfícies */
-  --bg:#f2f2f2; --surface:#ffffff; --surface-2:#f7f8fa; --surface-3:#eceef2;
-  /* marca */
-  --navy:#1c2c5a; --navy-2:#2a3469; --navy-3:#38416f;
-  --wine:#8b2f3c; --wine-2:#73262f;
-  /* texto */
-  --text:#16181d; --text-2:#4a4f5a; --text-3:#767c88;
-  --on-dark:#ffffff; --on-dark-2:rgba(255,255,255,.68); --on-dark-3:rgba(255,255,255,.45);
-  /* semânticas — catálogo de estados: azul informação, âmbar atenção,
-     vermelho falha, verde sucesso */
-  --info:#1c4e8a;  --info-bg:#eaf1f9;  --info-bd:#c3d8ee;
-  --warn:#8a5a12;  --warn-bg:#fdf4e3;  --warn-bd:#efdcb4;
-  --danger:#a8232b;--danger-bg:#fceded;--danger-bd:#f0c9cb;
-  --ok:#1a7a4c;    --ok-bg:#e8f5ee;    --ok-bd:#bfe3d0;
-  /* estrutura */
-  --border:#d9dce3; --border-2:#e8eaee;
+  /* ══ Design system ABC - OS ════════════════════════════════════════════
+     Cores medidas dos mockups em Drive › Projetos IA › ABC - OS › Design
+     System (exemplo-abc-parts-azul / -claro). O sistema tem dois temas; o
+     app abre no azul e alterna em Config.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* semânticas e cores de grupo — iguais nos dois temas */
+  --vermelho:#b3161d; --verde:#2f7d46; --azul:#2f5fb3; --roxo:#7d4a94;
+  --bege:#e5e3db;
+  --texto:#14161a; --texto-2:#4a4f5a; --texto-3:#767c88;
+
+  --ok:#2f7d46;     --ok-bg:#eaf4ed;    --ok-bd:#bcd9c6;
+  --danger:#b3161d; --danger-bg:#fbebec; --danger-bd:#eec3c5;
+  --warn:#8a5a12;   --warn-bg:#fdf4e3;   --warn-bd:#e8d3a8;
+  --info:#2f5fb3;   --info-bg:#edf2fb;   --info-bd:#c6d5ef;
+
+  /* tema azul (padrão): lateral navy, primária azul */
+  --chrome:#1d4789; --chrome-2:#4e74af; --chrome-texto:#ffffff;
+  --primaria:#1d4a94; --primaria-2:#173b76;
+  --fundo:#eef2f8; --superficie:#fcfdfd; --superficie-2:#f4f6fa; --superficie-3:#e7ecf4;
+  --borda:#d6dde9; --borda-2:#e6ebf3;
+
+  --on-dark:#ffffff; --on-dark-2:rgba(255,255,255,.72); --on-dark-3:rgba(255,255,255,.5);
+
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
-  /* medidas dos catálogos */
-  --r:8px; --r-lg:10px;
+
+  /* raios do sistema: cartões generosos, pílulas totalmente arredondadas */
+  --r:12px; --r-sm:8px; --r-lg:16px; --pilula:999px;
   --ctrl:32px; --row:30px; --cell-x:8px; --focus:2px;
   /* alvos de toque adaptados ao uso móvel */
   --tap:44px; --tap-lg:56px;
   --safe-t:env(safe-area-inset-top,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
+
+  /* nomes antigos mantidos para o CSS já escrito continuar válido */
+  --bg:var(--fundo); --surface:var(--superficie); --surface-2:var(--superficie-2);
+  --surface-3:var(--superficie-3); --border:var(--borda); --border-2:var(--borda-2);
+  --text:var(--texto); --text-2:var(--texto-2); --text-3:var(--texto-3);
+  --navy:var(--chrome); --navy-2:var(--chrome-2); --navy-3:var(--chrome-2);
+  --wine:var(--primaria); --wine-2:var(--primaria-2);
+}
+
+/* tema claro: lateral branca, primária no vermelho da marca */
+[data-tema="claro"]{
+  --chrome:#fdfefe; --chrome-2:#e6e7e7; --chrome-texto:#14161a;
+  --primaria:#b3161d; --primaria-2:#8d1118;
+  --fundo:#f3f4f6; --superficie:#fdfdfd; --superficie-2:#f6f7f8; --superficie-3:#e6e7e7;
+  --borda:#dcdee2; --borda-2:#e9eaec;
+  --on-dark:#14161a; --on-dark-2:rgba(20,22,26,.66); --on-dark-3:rgba(20,22,26,.45);
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -80,7 +105,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 button{border:none;background:none;cursor:pointer}
 
 /* Foco visível de 2 px, conforme os catálogos. */
-:focus-visible{outline:var(--focus) solid var(--wine);outline-offset:1px;border-radius:4px}
+:focus-visible{outline:var(--focus) solid var(--primaria);outline-offset:1px;border-radius:4px}
 .top :focus-visible,.scan :focus-visible{outline-color:#fff}
 
 /* Números tabulares e códigos monoespaçados. */
@@ -94,16 +119,17 @@ button{border:none;background:none;cursor:pointer}
 
 /* ── BARRA SUPERIOR ─────────────────────────────────────────────────── */
 .top{
-  flex-shrink:0;background:var(--navy);color:var(--on-dark);
+  flex-shrink:0;background:var(--chrome);color:var(--chrome-texto);
+  border-bottom:1px solid var(--borda);
   padding:calc(var(--safe-t) + 10px) 12px 10px;
   display:flex;align-items:center;gap:10px;
 }
 .top-logo{width:26px;height:26px;border-radius:6px;flex-shrink:0;background:#fff;padding:2px}
 .top-t{flex:1;min-width:0}
 .top-t h1{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
-.top-t p{font-size:11px;color:var(--on-dark-3);margin-top:1px;letter-spacing:.01em}
-.top-back{width:var(--ctrl);height:var(--ctrl);border-radius:var(--r);
-  background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;
+.top-t p{font-size:11px;color:var(--on-dark-2);margin-top:1px;letter-spacing:.01em}
+.top-back{width:var(--ctrl);height:var(--ctrl);border-radius:var(--pilula);
+  background:rgba(127,127,127,.18);color:var(--chrome-texto);display:flex;align-items:center;
   justify-content:center;font-size:17px;flex-shrink:0;position:relative}
 .top-back:active{background:rgba(255,255,255,.18)}
 /* A caixa visual segue os 32 px do design system, mas a área de toque é
@@ -116,8 +142,8 @@ button{border:none;background:none;cursor:pointer}
 
 /* Indicador de sincronia — texto acompanha a cor, nunca só o ponto. */
 .sync-dot{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;
-  height:var(--ctrl);padding:0 10px;border-radius:var(--r);
-  background:rgba(255,255,255,.1);color:var(--on-dark-2);flex-shrink:0}
+  height:var(--ctrl);padding:0 10px;border-radius:var(--pilula);
+  background:rgba(127,127,127,.18);color:var(--on-dark-2);flex-shrink:0}
 .sync-dot b{width:6px;height:6px;border-radius:50%;background:#4ec78d;display:block}
 .sync-dot.off b{background:#e88b8b}
 .sync-dot.pend b{background:#e8bf6a}
@@ -133,12 +159,12 @@ button{border:none;background:none;cursor:pointer}
   border-top:1px solid var(--border);padding-bottom:var(--safe-b)}
 .nav button{flex:1;min-height:var(--tap);padding:6px 4px 7px;display:flex;
   flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  color:var(--text-3);font-size:10.5px;font-weight:500;position:relative}
+  color:var(--texto-3);font-size:10.5px;font-weight:500;position:relative}
 .nav button svg{width:19px;height:19px;stroke:currentColor;fill:none;
   stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.nav button.on{color:var(--navy);font-weight:600}
+.nav button.on{color:var(--primaria);font-weight:600}
 .nav button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;
-  height:2px;background:var(--wine);border-radius:0 0 2px 2px}
+  height:2px;background:var(--primaria);border-radius:0 0 2px 2px}
 
 /* ── SUPERFÍCIES ────────────────────────────────────────────────────── */
 .card{background:var(--surface);border:1px solid var(--border);
@@ -161,9 +187,9 @@ button{border:none;background:none;cursor:pointer}
 .btn:disabled{opacity:.45}
 .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.btn-marca{background:var(--wine);color:#fff}
-.btn-marca:active{background:var(--wine-2)}
-.btn-dark{background:var(--navy);color:#fff}
+.btn-marca{background:var(--primaria);color:#fff}
+.btn-marca:active{background:var(--primaria-2)}
+.btn-dark{background:var(--chrome);color:var(--chrome-texto);border-color:var(--borda)}
 .btn-dark:active{background:var(--navy-2)}
 .btn-green{background:var(--ok);color:#fff}
 .btn-ghost{background:var(--surface);color:var(--text-2);border-color:var(--border)}
@@ -213,7 +239,7 @@ button{border:none;background:none;cursor:pointer}
   letter-spacing:.04em;margin-top:3px;line-height:1.25}
 
 /* ── CARTÃO DE CONTEXTO (separação corrente / concluída) ────────────── */
-.hero{background:var(--navy);color:#fff;border-radius:var(--r-lg);
+.hero{background:var(--chrome);color:#fff;border-radius:var(--r-lg);
   padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;
   border-radius:50%;background:rgba(255,255,255,.045)}
@@ -266,13 +292,16 @@ button{border:none;background:none;cursor:pointer}
 
 /* ── MARCADORES DE ESTADO ───────────────────────────────────────────────
    Texto acompanha a cor; nunca só cor.                                    */
-.tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;
-  padding:1px 6px;border-radius:4px;letter-spacing:.01em;border:1px solid transparent;
-  vertical-align:middle}
-.tag-g{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
-.tag-r{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-bd)}
-.tag-y{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
-.tag-n{background:var(--surface-3);color:var(--text-3);border-color:var(--border)}
+/* Pílula de status do ABC - OS: contorno na cor semântica, fundo da
+   superfície, texto em maiúsculas com entreletras. */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;
+  padding:2px 8px;border-radius:var(--pilula);letter-spacing:.07em;text-transform:uppercase;
+  border:1px solid currentColor;background:var(--superficie);vertical-align:middle;
+  white-space:nowrap}
+.tag-g{color:var(--ok)}
+.tag-r{color:var(--danger)}
+.tag-y{color:var(--warn)}
+.tag-n{color:var(--texto-3);border-color:var(--borda)}
 
 /* ── ESTADO VAZIO ───────────────────────────────────────────────────────
    Catálogo de estados: explicar a ausência e a ação; sem ilustração alta. */
@@ -316,7 +345,7 @@ button{border:none;background:none;cursor:pointer}
 .scan-mid{flex:1;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
 .reticle{width:min(70vw,270px);aspect-ratio:1;border-radius:var(--r-lg);position:relative;
   box-shadow:0 0 0 100vmax rgba(0,0,0,.52)}
-.reticle i{position:absolute;width:32px;height:32px;border:3px solid var(--wine);border-radius:2px}
+.reticle i{position:absolute;width:32px;height:32px;border:3px solid var(--primaria);border-radius:2px}
 .reticle i:nth-child(1){top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .reticle i:nth-child(2){top:-2px;right:-2px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .reticle i:nth-child(3){bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:10px}
@@ -329,7 +358,7 @@ button{border:none;background:none;cursor:pointer}
 .scan-acts button{flex:1;min-height:var(--tap);border-radius:var(--r);
   background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;
   backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;gap:6px}
-.scan-acts button.torch-on{background:var(--wine)}
+.scan-acts button.torch-on{background:var(--primaria)}
 
 /* ── PAINEL INFERIOR ────────────────────────────────────────────────── */
 .sheet{position:fixed;inset:0;z-index:450;display:none}
@@ -348,7 +377,7 @@ button{border:none;background:none;cursor:pointer}
    Toast só para confirmação breve, conforme a escolha de contêiner do
    catálogo de estados.                                                    */
 .toast{position:fixed;left:12px;right:12px;bottom:calc(var(--safe-b) + 68px);z-index:400;
-  background:var(--navy);color:#fff;padding:10px 13px;border-radius:var(--r);
+  background:#14161a;color:#fff;padding:10px 13px;border-radius:var(--r);
   font-size:13px;font-weight:500;box-shadow:0 6px 20px rgba(22,24,29,.28);
   opacity:0;transform:translateY(10px);transition:opacity .16s,transform .16s;
   pointer-events:none;text-align:center;line-height:1.4}
@@ -375,10 +404,10 @@ button{border:none;background:none;cursor:pointer}
 /* ── PASSO DA EMBALAGEM ─────────────────────────────────────────────────
    Um alvo por vez: o cartão diz em que passo o operador está e qual código
    tem que sair da próxima leitura.                                        */
-.passo{background:var(--surface);border:1px solid var(--navy);border-left-width:3px;
+.passo{background:var(--superficie);border:1px solid var(--primaria);border-left-width:3px;
   border-radius:var(--r);padding:11px 12px;margin-bottom:10px}
-.passo-n{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--navy);margin-bottom:4px}
+.passo-n{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--primaria);margin-bottom:4px}
 .passo-t{font-size:13.5px;font-weight:600;line-height:1.4}
 .passo-cod{font-size:19px;font-weight:650;letter-spacing:-.01em;margin-top:6px;
   word-break:break-all}
@@ -400,8 +429,43 @@ button{border:none;background:none;cursor:pointer}
   background:rgba(255,255,255,.2)!important;margin:0 auto;display:flex;
   align-items:center;justify-content:center;backdrop-filter:blur(8px)}
 .cam-disparo i{width:54px;height:54px;border-radius:50%;background:#fff;display:block}
-.cam-disparo:active i{background:var(--wine)}
+.cam-disparo:active i{background:var(--primaria)}
 .cam-usar{background:var(--ok)!important}
+
+/* ── CONTROLE SEGMENTADO ────────────────────────────────────────────────
+   Padrão do ABC - OS: trilho cinza arredondado, segmento ativo como
+   pílula preenchida na primária.                                        */
+.seg{display:flex;gap:2px;background:var(--superficie-3);border-radius:var(--pilula);
+  padding:3px;margin-bottom:10px}
+.seg button{flex:1;min-height:38px;border-radius:var(--pilula);font-size:13px;
+  font-weight:600;color:var(--texto-2);display:flex;align-items:center;
+  justify-content:center;gap:6px;transition:background .14s,color .14s}
+.seg button.on{background:var(--primaria);color:#fff}
+.seg button .n{display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;border-radius:var(--pilula);
+  background:rgba(20,22,26,.09);font-size:10.5px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+.seg button.on .n{background:rgba(255,255,255,.26);color:#fff}
+
+/* ── CONTADOR NO MENU ───────────────────────────────────────────────────
+   O sistema mostra a fila como número ao lado do destino.               */
+.nav-n{position:absolute;top:3px;left:50%;margin-left:5px;min-width:16px;height:16px;
+  padding:0 4px;border-radius:var(--pilula);background:var(--vermelho);color:#fff;
+  font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;border:1.5px solid var(--superficie)}
+
+/* ── BARRA DE ACENTO NO CARTÃO ──────────────────────────────────────────
+   No mockup cada grupo carrega uma faixa fina na cor do grupo.          */
+.acento{border-top:3px solid var(--primaria);border-top-left-radius:var(--r);
+  border-top-right-radius:var(--r)}
+
+/* ── RÓTULO MICRO ───────────────────────────────────────────────────────
+   TELAS, GRUPOS, QUEM, ORIGEM — maiúsculas pequenas com entreletras.    */
+.micro{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--texto-3)}
+
+/* Estado provisório: borda tracejada, como "a confirmar" no mockup. */
+.provisorio{border-style:dashed;border-color:var(--warn-bd)}
 
 .mut{color:var(--text-3)}
 .center{text-align:center}
@@ -511,6 +575,7 @@ const CFG_PADRAO = {
   vibrar: true,
   bloquearDuplicado: true,
   scanContinuo: true,
+  tema: 'azul',
   regexVolume: '',
   fotoObrigatoria: true
 };
@@ -1632,8 +1697,21 @@ function pedirCodigo(alvo){
    TELAS
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* O sistema mostra a fila como número ao lado do destino; aqui o número é
+   quantos PVs separados aguardam embalagem. */
+function contadorMenu(){
+  const btn = document.querySelector('.nav button[data-nav="emb"]');
+  if(!btn) return;
+  const n = aguardandoEmbalagem().length;
+  let el = btn.querySelector('.nav-n');
+  if(!n){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('span'); el.className = 'nav-n'; btn.appendChild(el); }
+  el.textContent = n > 99 ? '99+' : n;
+}
+
 function render(){
   statusSync();
+  contadorMenu();
   if(S.tela === 'home') renderHome();
   else if(S.tela === 'sep') renderSep();
   else if(S.tela === 'emb') renderEmbTela();
@@ -1681,7 +1759,7 @@ function renderHome(){
 
   const fila = aguardandoEmbalagem();
   if(fila.length){
-    html += `<button class="row" style="border-color:var(--navy);margin-bottom:12px"
+    html += `<button class="row acento" style="margin-bottom:12px"
       onclick="EXP.go('emb')">
       <div class="row-b">
         <div class="row-t" style="font-family:var(--font)">Aguardando embalagem</div>
@@ -2043,10 +2121,9 @@ function renderHist(){
 
   $('sc-hist').innerHTML = `
   ${abasHist()}
-  <div style="display:flex;gap:7px;margin-bottom:14px">
+  <div class="seg">
     ${['hoje','7d','tudo'].map(f => `
-      <button class="btn btn-sm ${S.histFiltro===f?'btn-dark':'btn-ghost'}" style="flex:1"
-        onclick="EXP.filtro('${f}')">${rot[f]}</button>`).join('')}
+      <button class="${S.histFiltro===f?'on':''}" onclick="EXP.filtro('${f}')">${rot[f]}</button>`).join('')}
   </div>
 
   <div class="kpis">
@@ -2075,10 +2152,10 @@ function renderHist(){
 }
 
 function abasHist(){
-  const b = (k, r) => `<button class="btn btn-sm ${S.histAba===k?'btn-dark':'btn-ghost'}"
-    style="flex:1" onclick="EXP.histAba('${k}')">${r}</button>`;
-  return `<div style="display:flex;gap:7px;margin-bottom:10px">
-    ${b('sep','Separações')}${b('emb','Embalagens')}</div>`;
+  const n = { sep: finalizadas().length, emb: embFinalizadas().length };
+  const b = (k, r) => `<button class="${S.histAba===k?'on':''}" onclick="EXP.histAba('${k}')">
+    ${r}<span class="n">${n[k]}</span></button>`;
+  return `<div class="seg">${b('sep','Separações')}${b('emb','Embalagens')}</div>`;
 }
 
 function renderHistEmb(){
@@ -2094,10 +2171,9 @@ function renderHistEmb(){
 
   $('sc-hist').innerHTML = `
   ${abasHist()}
-  <div style="display:flex;gap:7px;margin-bottom:14px">
+  <div class="seg">
     ${['hoje','7d','tudo'].map(f => `
-      <button class="btn btn-sm ${S.histFiltro===f?'btn-dark':'btn-ghost'}" style="flex:1"
-        onclick="EXP.filtro('${f}')">${rot[f]}</button>`).join('')}
+      <button class="${S.histFiltro===f?'on':''}" onclick="EXP.filtro('${f}')">${rot[f]}</button>`).join('')}
   </div>
 
   <div class="kpis">
@@ -2233,6 +2309,16 @@ function renderCfg(){
         Sem regex, o app usa o conteúdo lido direto (já tratando URLs e pares chave=valor).
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Aparência</div>
+    <div class="seg" style="margin-bottom:0">
+      <button class="${c.tema!=='claro'?'on':''}" onclick="EXP.tema('azul')">Azul</button>
+      <button class="${c.tema==='claro'?'on':''}" onclick="EXP.tema('claro')">Claro</button>
+    </div>
+    <div class="fld" style="margin:9px 0 0"><div class="hint">Os dois temas do design
+      system da ABC. O azul dá mais contraste sob luz forte.</div></div>
   </div>
 
   <div class="card">
@@ -2618,6 +2704,7 @@ const EXP = {
   },
 
   cfg(k, v){ S.cfg[k] = v; salvar(); statusSync(); },
+  tema(t){ S.cfg.tema = t; salvar(); aplicarTema(); renderCfg(); },
   toggle(k){ S.cfg[k] = !S.cfg[k]; salvar(); renderCfg(); },
   testar(){
     const out = $('cfg-teste-out'), amostra = $('cfg-teste');
@@ -2771,8 +2858,15 @@ window.addEventListener('beforeunload', e => {
   if(S.ativa || S.emb){ e.preventDefault(); e.returnValue = ''; }
 });
 
+function aplicarTema(){
+  document.documentElement.setAttribute('data-tema', S.cfg.tema || 'azul');
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', S.cfg.tema === 'claro' ? '#fdfefe' : '#1d4789');
+}
+
 /* ── BOOT ─────────────────────────────────────────────────────────────── */
 carregar();
+aplicarTema();
 $('top-logo').src = 'data:image/png;base64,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';
 EXP.go(S.emb ? 'emb' : S.ativa ? 'sep' : 'home');
 sincronizar();

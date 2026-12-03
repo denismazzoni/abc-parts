@@ -195,42 +195,52 @@ Criadas sozinhas na primeira gravação, com o mesmo upsert por ID das demais.
 
 ## Design
 
-A apresentação segue os catálogos de design da ABC Parts (navegação, tabelas,
-formulários, busca e estados). O que foi aplicado:
+A interface segue o design system da ABC em
+**Drive › Projetos IA › ABC - OS › Design System**, adaptado para celular.
+As cores foram medidas dos mockups `exemplo-abc-parts-azul.png` e
+`exemplo-abc-parts-claro.png`.
 
-| Token | Valor | Origem |
+### Tokens
+
+O sistema tem **dois temas**, como no mockup (que traz o botão de alternar).
+O app abre no azul e troca em Config › Aparência.
+
+| Token | Azul (padrão) | Claro |
 |---|---|---|
-| Tipografia | Inter, embutida em `vendor/inter-latin.woff2` (SIL OFL) | catálogos |
-| Raio | 8 px | catálogos |
-| Altura de controle | 32 px | catálogos |
-| Linha / padding de célula | 30 px / 8 px | catálogos |
-| Foco | contorno de 2 px | catálogos |
-| Navy institucional | `#1C2C5A` | padrão de documentos ABC Parts |
-| Vinho do símbolo | `#8B2F3C` | logo oficial |
-| Semânticas | azul informação, âmbar atenção, vermelho falha, verde sucesso | catálogos |
+| Barra superior | `#1d4789` | `#fdfefe` |
+| Primária | `#1d4a94` | `#b3161d` |
+| Fundo | `#eef2f8` | `#f3f4f6` |
+| Superfície | `#fcfdfd` | `#fdfdfd` |
 
-Também aplicados: números tabulares alinhados à direita, códigos em
-monoespaçado, ícones de traço em vez de emoji, marcadores de estado com texto
-além da cor, e `prefers-reduced-motion` respeitado.
+Comuns aos dois: texto `#14161a`, vermelho `#b3161d`, verde `#2f7d46`,
+azul `#2f5fb3`, roxo `#7d4a94`. Raio de 12 px nos cartões, pílulas
+totalmente arredondadas, Inter no texto e monoespaçado nos códigos.
 
-### Duas decisões que valem registro
+### Padrões adotados
 
-**As cores exatas foram derivadas, não lidas.** Os catálogos descrevem a
-paleta ("menu escuro", "superfícies claras", "azul desaturado") mas não trazem
-valores, e o `design-system-abcparts.md` que eles citam como fonte de verdade
-não estava disponível. Os valores acima vêm do padrão oficial de documentos da
-ABC Parts e do logo. Quando o arquivo de tokens aparecer, substituir o bloco
-`:root` em `expedicao.html` — é a única coisa a mexer.
+- **Controle segmentado** — trilho cinza com o segmento ativo como pílula
+  preenchida. Usado nas abas do histórico e no filtro de período.
+- **Pílula de status contornada** — contorno na cor semântica, maiúsculas
+  com entreletras. Substituiu os marcadores preenchidos.
+- **Contador no destino** — o número ao lado de "Embalagem" no menu é a fila
+  de PVs separados aguardando, como os contadores do mockup.
+- **Barra de acento** no topo do cartão, na cor da primária.
+- **Rótulos micro** em maiúsculas com entreletras.
 
-**Os alvos de toque não seguem os 32 px de desktop.** Os próprios catálogos
-determinam adaptar o alvo ao dispositivo e não copiar a altura de desktop para
-ações móveis. Este app é usado de pé, no galpão, possivelmente com luva: a ação
-primária tem 56 px, as demais 44 px. Onde a caixa visual precisa manter os
-32 px do sistema — botão voltar e indicador de sincronia na barra superior — a
-área de toque é ampliada para 44 px por pseudo-elemento, sem alterar o layout.
+### O que foi adaptado, e por quê
 
-A densidade compacta do sistema se aplica ao que é lido: listas, indicadores,
-tabelas de rastreabilidade e campos secundários.
+O mockup é de um app **de mesa**: barra lateral de 295 px, painel de detalhe
+fixo à direita, três colunas. Nada disso cabe num celular segurado com uma
+mão. A adaptação:
+
+- a **barra lateral vira** barra superior (identidade e contexto) mais menu
+  inferior (destinos), preservando os contadores;
+- o **painel de detalhe** vira tela própria, alcançada pela lista;
+- as **colunas** empilham.
+
+Os alvos de toque continuam em 44 px, e 56 px na ação principal — o app é
+usado de pé, no galpão, possivelmente com luva. O mockup não trata disso
+porque é de mesa.
 
 ## Limites conhecidos
 
