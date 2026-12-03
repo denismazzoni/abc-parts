@@ -332,7 +332,7 @@ button{border:none;background:none;cursor:pointer}
 .scan-acts button.torch-on{background:var(--wine)}
 
 /* ── PAINEL INFERIOR ────────────────────────────────────────────────── */
-.sheet{position:fixed;inset:0;z-index:300;display:none}
+.sheet{position:fixed;inset:0;z-index:450;display:none}
 .sheet.on{display:block}
 .sheet-bg{position:absolute;inset:0;background:rgba(22,24,29,.5);animation:fade .16s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -372,6 +372,37 @@ button{border:none;background:none;cursor:pointer}
 /* O triângulo de "continuar" é o único ícone preenchido. */
 .btn svg path[d^="M5 3l14"]{fill:currentColor;stroke:none}
 
+/* ── PASSO DA EMBALAGEM ─────────────────────────────────────────────────
+   Um alvo por vez: o cartão diz em que passo o operador está e qual código
+   tem que sair da próxima leitura.                                        */
+.passo{background:var(--surface);border:1px solid var(--navy);border-left-width:3px;
+  border-radius:var(--r);padding:11px 12px;margin-bottom:10px}
+.passo-n{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--navy);margin-bottom:4px}
+.passo-t{font-size:13.5px;font-weight:600;line-height:1.4}
+.passo-cod{font-size:19px;font-weight:650;letter-spacing:-.01em;margin-top:6px;
+  word-break:break-all}
+.passo-aviso{font-size:11.5px;color:var(--warn);background:var(--warn-bg);
+  border:1px solid var(--warn-bd);border-radius:6px;padding:6px 8px;margin-top:8px;line-height:1.4}
+.passo-erro{font-size:11.5px;color:var(--danger);background:var(--danger-bg);
+  border:1px solid var(--danger-bd);border-radius:6px;padding:6px 8px;margin-top:8px;line-height:1.4}
+.passo-ok{border-color:var(--ok)}
+.passo-ok .passo-n{color:var(--ok)}
+
+/* ── CÂMERA DE FOTO ─────────────────────────────────────────────────── */
+.cam{position:fixed;inset:0;background:#000;z-index:200;display:none;flex-direction:column}
+.cam.on{display:flex}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.cam-ov{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 16px)}
+.cam-foot{margin-top:auto;position:relative;z-index:2}
+.cam-disparo{flex:none!important;width:68px;height:68px;border-radius:50%;
+  background:rgba(255,255,255,.2)!important;margin:0 auto;display:flex;
+  align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.cam-disparo i{width:54px;height:54px;border-radius:50%;background:#fff;display:block}
+.cam-disparo:active i{background:var(--wine)}
+.cam-usar{background:var(--ok)!important}
+
 .mut{color:var(--text-3)}
 .center{text-align:center}
 </style>
@@ -390,12 +421,14 @@ button{border:none;background:none;cursor:pointer}
 
 <div class="screen on" id="sc-home"></div>
 <div class="screen" id="sc-sep"></div>
+<div class="screen" id="sc-emb"></div>
 <div class="screen" id="sc-hist"></div>
 <div class="screen" id="sc-det"></div>
 <div class="screen" id="sc-cfg"></div>
 
 <div class="nav" id="nav">
   <button class="on" data-nav="home" onclick="EXP.go('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>Início</button>
+  <button data-nav="emb" onclick="EXP.go('emb')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 3H21v8.4a2 2 0 0 1-.6 1.4l-7.6 7.6a2 2 0 0 1-2.8 0l-6-6a2 2 0 0 1 0-2.8l7.6-7.6a2 2 0 0 1 1.4-.6z"/><path d="M17 7h.01"/></svg>Embalagem</button>
   <button data-nav="hist" onclick="EXP.go('hist')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Histórico</button>
   <button data-nav="cfg" onclick="EXP.go('cfg')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Config</button>
 </div>
@@ -414,6 +447,26 @@ button{border:none;background:none;cursor:pointer}
       <div class="scan-acts">
         <button id="scan-torch" onclick="EXP.torch()" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3l-1.5 2v13a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V7L9 5z"/><path d="M9 5h6"/></svg>Lanterna</button>
         <button onclick="EXP.scanManual()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg>Digitar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cam" id="cam">
+  <video id="cam-video" playsinline muted autoplay></video>
+  <img id="cam-preview" alt="Foto do item embalado" style="display:none">
+  <div class="cam-ov">
+    <div class="scan-head">
+      <div class="scan-head-t"><h2 id="cam-title">Foto do item</h2><p id="cam-sub"></p></div>
+      <button class="scan-btn-c" onclick="EXP.camFechar()" aria-label="Fechar câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="cam-foot">
+      <div class="scan-acts" id="cam-acts">
+        <button class="cam-disparo" onclick="EXP.camTirar()" aria-label="Tirar foto"><i></i></button>
+      </div>
+      <div class="scan-acts" id="cam-confirm" style="display:none">
+        <button onclick="EXP.camRefazer()">Refazer</button>
+        <button class="cam-usar" onclick="EXP.camUsar()">Usar esta foto</button>
       </div>
     </div>
   </div>
@@ -449,21 +502,30 @@ const CFG_PADRAO = {
   appsScriptUrl: '',
   abaSeparacao: 'Separacao',
   abaItens: 'Separacao_Itens',
+  abaEmbalagem: 'Embalagem',
+  abaEmbItens: 'Embalagem_Itens',
+  abaVolumes: 'Embalagem_Volumes',
   regexPV: '',
   regexItem: '',
   bip: true,
   vibrar: true,
   bloquearDuplicado: true,
-  scanContinuo: true
+  scanContinuo: true,
+  regexVolume: '',
+  fotoObrigatoria: true
 };
 
 let S = {
   cfg: { ...CFG_PADRAO },
   ativa: null,        // separação em andamento
   historico: [],      // separações finalizadas / canceladas
+  emb: null,          // embalagem em andamento
+  embPasso: null,     // passo corrente do item sendo embalado
+  embHist: [],        // embalagens finalizadas / canceladas
   tela: 'home',
   detId: null,
-  histFiltro: 'hoje'
+  histFiltro: 'hoje',
+  histAba: 'sep'      // 'sep' | 'emb'
 };
 
 /* ── PERSISTÊNCIA ─────────────────────────────────────────────────────── */
@@ -480,12 +542,16 @@ function carregar(){
     S.cfg = { ...CFG_PADRAO, ...(d.cfg||{}) };
     S.ativa = d.ativa || null;
     S.historico = Array.isArray(d.historico) ? d.historico : [];
+    S.emb = d.emb || null;
+    S.embPasso = d.embPasso || null;
+    S.embHist = Array.isArray(d.embHist) ? d.embHist : [];
   }catch(e){ console.warn('Falha ao ler storage', e); }
 }
 function salvar(){
   try{
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      cfg: S.cfg, ativa: S.ativa, historico: S.historico, v: 1
+      cfg: S.cfg, ativa: S.ativa, historico: S.historico,
+      emb: S.emb, embPasso: S.embPasso, embHist: S.embHist, v: 2
     }));
   }catch(e){ toast('Sem espaço para salvar localmente', 'err'); }
 }
@@ -597,12 +663,19 @@ const IC = (function(){
     caixa:    w('<path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>'),
     lista:    w('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
     ajustes:  w('<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>'),
+    camera:   w('<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>'),
     etiqueta: w('<path d="M12.6 3H21v8.4a2 2 0 0 1-.6 1.4l-7.6 7.6a2 2 0 0 1-2.8 0l-6-6a2 2 0 0 1 0-2.8l7.6-7.6a2 2 0 0 1 1.4-.6z"/><path d="M17 7h.01"/>'),
   };
 })();
 
 /* ── FEEDBACK ─────────────────────────────────────────────────────────── */
 let toastTimer = null;
+/* Tira a mensagem breve da tela — usado quando um diálogo assume o foco. */
+function calarToast(){
+  clearTimeout(toastTimer);
+  const el = $('toast');
+  if(el) el.className = 'toast';
+}
 function toast(msg, tipo){
   const el = $('toast');
   el.textContent = msg;
@@ -634,6 +707,135 @@ function sucesso(){
   const f = $('flash'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'), 130);
 }
 function erro(){ bip(320, .22); vibrar([70,60,70]); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FOTOS — IndexedDB
+   As fotos ficam no aparelho, por decisão: o localStorage não comporta imagem
+   (alguns MB no total), então vão para o IndexedDB, que aceita bem mais.
+   Elas NÃO sobem para o Sheets — a planilha guarda apenas a marca de que a
+   foto existe. Para tirar as fotos do aparelho há a exportação em ZIP.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const DB_NOME = 'abc_exp_fotos';
+const DB_LOJA = 'fotos';
+let _db = null;
+
+function db(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise((ok, falha) => {
+    const req = indexedDB.open(DB_NOME, 1);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if(!d.objectStoreNames.contains(DB_LOJA)) d.createObjectStore(DB_LOJA, { keyPath:'id' });
+    };
+    req.onsuccess = () => { _db = req.result; ok(_db); };
+    req.onerror = () => falha(req.error);
+  });
+}
+
+function dbOp(modo, fn){
+  return db().then(d => new Promise((ok, falha) => {
+    const tx = d.transaction(DB_LOJA, modo);
+    const req = fn(tx.objectStore(DB_LOJA));
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => falha(req.error);
+  }));
+}
+
+const Fotos = {
+  salvar(id, blob, meta){
+    return dbOp('readwrite', loja => loja.put({ id, blob, ts: Date.now(), ...meta }));
+  },
+  ler(id){ return dbOp('readonly', loja => loja.get(id)); },
+  apagar(id){ return dbOp('readwrite', loja => loja.delete(id)); },
+  todas(){ return dbOp('readonly', loja => loja.getAll()); },
+  async uso(){
+    const t = await this.todas();
+    return { n: t.length, bytes: t.reduce((s,f) => s + (f.blob ? f.blob.size : 0), 0) };
+  },
+  async urlDe(id){
+    const f = await this.ler(id);
+    return f && f.blob ? URL.createObjectURL(f.blob) : null;
+  }
+};
+
+/* Comprime antes de guardar: a foto serve para conferir o que foi embalado,
+   não precisa da resolução cheia da câmera. */
+function comprimir(fonte, larguraMax = 1280, qualidade = .72){
+  return new Promise(ok => {
+    const l = Math.min(larguraMax, fonte.videoWidth || fonte.naturalWidth || larguraMax);
+    const prop = (fonte.videoHeight || fonte.naturalHeight) / (fonte.videoWidth || fonte.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(l); c.height = Math.round(l * prop);
+    c.getContext('2d').drawImage(fonte, 0, 0, c.width, c.height);
+    c.toBlob(b => ok(b), 'image/jpeg', qualidade);
+  });
+}
+
+/* ── CÂMERA DE FOTO ─────────────────────────────────────────────────────
+   Fluxo próprio, separado do leitor de QR: aqui a câmera serve para
+   registrar, não para decodificar.                                       */
+const Camera = {
+  stream: null, aoTirar: null, ativa: false,
+
+  async abrir(titulo, sub, aoTirar){
+    this.aoTirar = aoTirar; this.ativa = true;
+    $('cam-title').textContent = titulo;
+    $('cam-sub').textContent = sub || '';
+    $('cam-preview').style.display = 'none';
+    $('cam-acts').style.display = '';
+    $('cam-confirm').style.display = 'none';
+    $('cam').classList.add('on');
+    try{
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video:{ facingMode:{ ideal:'environment' }, width:{ideal:1920}, height:{ideal:1080} }, audio:false });
+    }catch(e){
+      toast('Sem acesso à câmera para a foto', 'err');
+      this.fechar(); return;
+    }
+    const v = $('cam-video');
+    v.srcObject = this.stream;
+    try{ await v.play(); }catch(e){}
+  },
+
+  async tirar(){
+    const v = $('cam-video');
+    if(!v.videoWidth) return;
+    this._blob = await comprimir(v);
+    const img = $('cam-preview');
+    if(this._url) URL.revokeObjectURL(this._url);
+    this._url = URL.createObjectURL(this._blob);
+    img.src = this._url;
+    img.style.display = '';
+    $('cam-acts').style.display = 'none';
+    $('cam-confirm').style.display = '';
+    bip(1180,.07); vibrar(40);
+  },
+
+  refazer(){
+    $('cam-preview').style.display = 'none';
+    $('cam-acts').style.display = '';
+    $('cam-confirm').style.display = 'none';
+    this._blob = null;
+  },
+
+  usar(){
+    const b = this._blob, cb = this.aoTirar;
+    this.fechar();
+    if(b && cb) cb(b);
+  },
+
+  fechar(){
+    this.ativa = false;
+    if(this.stream) this.stream.getTracks().forEach(t => t.stop());
+    this.stream = null;
+    $('cam-video').srcObject = null;
+    if(this._url){ URL.revokeObjectURL(this._url); this._url = null; }
+    this._blob = null;
+    $('cam').classList.remove('on');
+    render();
+  }
+};
 
 /* ══════════════════════════════════════════════════════════════════════════
    DOMÍNIO — SEPARAÇÃO
@@ -756,6 +958,224 @@ function acharSep(id){
   return S.historico.find(s => s.id === id) || (S.ativa && S.ativa.id === id ? S.ativa : null);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   DOMÍNIO — EMBALAGEM
+   Fluxo por item: ler o código do item → aplicar a etiqueta final → ler a
+   etiqueta para conferir → foto. A conferência exige que a segunda leitura
+   dê o mesmo código da primeira; divergência bloqueia, porque o caso que ela
+   pega é justamente etiqueta trocada de produto.
+   Ao final, as etiquetas de caixa (volumes) são lidas e ficam registradas.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function novoIdEmb(){ return novoId().replace('SEP-', 'EMB-'); }
+
+function iniciarEmbalagem(bruto, sepVinculada){
+  const pv = extrair(bruto, S.cfg.regexPV);
+  if(!pv){ erro(); toast('Código do PV vazio', 'err'); return false; }
+
+  if(S.emb && S.emb.pv === pv){ toast('Embalagem do ' + rotuloPV(pv) + ' já está aberta'); EXP.go('emb'); return true; }
+
+  if(S.emb && (S.emb.itens.length || S.emb.volumes.length)){
+    confirmar({
+      titulo: 'Já existe uma embalagem aberta',
+      texto: `O <b>${esc(rotuloPV(S.emb.pv))}</b> está em andamento com ${S.emb.itens.length} ` +
+             `item(ns) conferido(s). Finalize ou cancele antes de iniciar o ${esc(rotuloPV(pv))}.`,
+      ok: 'Ir para a embalagem aberta', okCls: 'btn-dark',
+      onOk: () => EXP.go('emb')
+    });
+    return false;
+  }
+
+  // Quando houver uma separação finalizada do mesmo PV, a embalagem herda o
+  // vínculo e a lista esperada de rastreabilidades.
+  const sep = sepVinculada || finalizadas().find(s => s.pv === pv);
+  S.emb = {
+    id: novoIdEmb(),
+    pv,
+    pvBruto: String(bruto).trim(),
+    sepId: sep ? sep.id : '',
+    esperados: sep ? sep.itens.map(i => i.rastreabilidade) : [],
+    operador: S.cfg.operador || '',
+    inicio: Date.now(),
+    fim: null,
+    itens: [],
+    volumes: [],
+    obs: '',
+    status: 'em_andamento',
+    sync: 'pendente'
+  };
+  salvar(); sucesso();
+  toast(rotuloPV(pv) + ' — embalagem iniciada', 'ok');
+  EXP.go('emb');
+  return true;
+}
+
+/* Passo 1: lê o código do item que será etiquetado. */
+function embLerItem(bruto){
+  if(!S.emb){ erro(); toast('Nenhuma embalagem aberta', 'err'); return false; }
+  const cod = extrair(bruto, S.cfg.regexItem);
+  if(!cod){ erro(); toast('Código do item vazio', 'err'); return false; }
+
+  if(S.emb.itens.some(i => i.rastreabilidade === cod)){
+    erro(); toast('Item ' + cod + ' já foi embalado neste PV', 'err'); return false;
+  }
+  // Se a separação do PV é conhecida, avisa quando o item não estava nela.
+  if(S.emb.esperados.length && !S.emb.esperados.includes(cod)){
+    erro();
+    toast('Item ' + cod + ' não estava na separação deste PV', 'err');
+    S.embPasso = { fase:'conferir', item:cod, foraDaSeparacao:true, inicio:Date.now() };
+  } else {
+    sucesso();
+    S.embPasso = { fase:'conferir', item:cod, foraDaSeparacao:false, inicio:Date.now() };
+  }
+  salvar(); renderEmb();
+  return true;
+}
+
+/* Passo 2: lê a etiqueta final. Tem que bater com o código do item. */
+function embConferir(bruto){
+  if(!S.emb || !S.embPasso || S.embPasso.fase !== 'conferir'){
+    erro(); toast('Leia primeiro o código do item', 'err'); return false;
+  }
+  const cod = extrair(bruto, S.cfg.regexItem);
+  if(!cod){ erro(); toast('Código da etiqueta vazio', 'err'); return false; }
+
+  if(cod !== S.embPasso.item){
+    erro();
+    S.embPasso.divergencia = { lido: cod, esperado: S.embPasso.item, ts: Date.now() };
+    salvar(); renderEmb();
+    confirmar({
+      titulo: 'A etiqueta não confere',
+      texto: `Esperado <b class="mono">${esc(S.embPasso.item)}</b><br>` +
+             `Lido <b class="mono">${esc(cod)}</b><br><br>` +
+             `A etiqueta final pode estar no produto errado. Confira antes de seguir.`,
+      ok: 'Ler a etiqueta de novo', okCls: 'btn-dark',
+      cancelar: 'Trocar de item',
+      onOk: () => EXP.embLerEtiqueta(),
+      onCancelar: () => { S.embPasso = null; salvar(); renderEmb(); }
+    });
+    return false;
+  }
+
+  sucesso();
+  S.embPasso.fase = 'foto';
+  S.embPasso.conferidoEm = Date.now();
+  delete S.embPasso.divergencia;
+  salvar(); renderEmb();
+  if(S.cfg.fotoObrigatoria) setTimeout(() => EXP.embFoto(), 220);
+  return true;
+}
+
+/* Passo 3: foto do item etiquetado, e o item entra na lista. */
+async function embGravarFoto(blob){
+  if(!S.emb || !S.embPasso) return;
+  const fotoId = `foto_${S.emb.id}_${S.emb.itens.length + 1}`;
+  try{
+    await Fotos.salvar(fotoId, blob, { emb: S.emb.id, pv: S.emb.pv, item: S.embPasso.item });
+  }catch(e){
+    erro(); toast('Não foi possível guardar a foto', 'err'); return;
+  }
+  embFecharItem(fotoId, blob.size);
+}
+
+function embFecharItem(fotoId, fotoBytes){
+  const p = S.embPasso, agora = Date.now();
+  S.emb.itens.push({
+    seq: S.emb.itens.length + 1,
+    rastreabilidade: p.item,
+    etiquetaFinal: p.item,          // conferida: é o mesmo código
+    conferido: true,
+    foraDaSeparacao: !!p.foraDaSeparacao,
+    fotoId: fotoId || '',
+    fotoBytes: fotoBytes || 0,
+    inicio: p.inicio,
+    ts: agora,
+    duracaoMs: agora - p.inicio
+  });
+  S.embPasso = null;
+  salvar(); sucesso(); renderEmb();
+}
+
+function embPularFoto(){
+  if(!S.emb || !S.embPasso || S.embPasso.fase !== 'foto') return;
+  embFecharItem('', 0);
+  toast('Item registrado sem foto');
+}
+
+function embCancelarPasso(){
+  S.embPasso = null; salvar(); renderEmb();
+}
+
+async function embRemoverItem(seq){
+  if(!S.emb) return;
+  const it = S.emb.itens.find(i => i.seq === seq);
+  if(it && it.fotoId){ try{ await Fotos.apagar(it.fotoId); }catch(e){} }
+  S.emb.itens = S.emb.itens.filter(i => i.seq !== seq).map((i,ix) => ({ ...i, seq: ix+1 }));
+  salvar(); renderEmb(); toast('Item removido');
+}
+
+/* ── VOLUMES ────────────────────────────────────────────────────────────
+   A etiqueta da caixa sai no fim do processo, já com os volumes. Cada
+   leitura registra um volume do PV.                                      */
+function embAddVolume(bruto){
+  if(!S.emb){ erro(); toast('Nenhuma embalagem aberta', 'err'); return false; }
+  const cod = extrair(bruto, S.cfg.regexVolume);
+  if(!cod){ erro(); toast('Código da caixa vazio', 'err'); return false; }
+  if(S.emb.volumes.some(v => v.codigo === cod)){
+    erro(); toast('Volume ' + cod + ' já foi lido', 'err'); return false;
+  }
+  S.emb.volumes.push({ seq: S.emb.volumes.length + 1, codigo: cod,
+                       bruto: String(bruto).trim(), ts: Date.now() });
+  salvar(); sucesso(); renderEmb();
+  return true;
+}
+
+function embRemoverVolume(seq){
+  if(!S.emb) return;
+  S.emb.volumes = S.emb.volumes.filter(v => v.seq !== seq).map((v,i) => ({ ...v, seq: i+1 }));
+  salvar(); renderEmb(); toast('Volume removido');
+}
+
+function finalizarEmbalagem(){
+  if(!S.emb) return;
+  const e = S.emb;
+  e.fim = Date.now();
+  e.duracaoMs = e.fim - e.inicio;
+  e.status = 'finalizada';
+  e.sync = 'pendente';
+  e.operador = e.operador || S.cfg.operador || '';
+  S.embHist.unshift(e);
+  S.emb = null; S.embPasso = null;
+  salvar();
+  bip(1180,.09); setTimeout(()=>bip(1560,.14), 110); vibrar([60,50,90]);
+  S.detId = e.id;
+  EXP.go('det');
+  sincronizar();
+}
+
+function cancelarEmbalagem(){
+  if(!S.emb) return;
+  const e = S.emb;
+  e.fim = Date.now();
+  e.duracaoMs = e.fim - e.inicio;
+  e.status = 'cancelada';
+  e.sync = 'nao_aplica';
+  S.embHist.unshift(e);
+  S.emb = null; S.embPasso = null;
+  salvar(); toast('Embalagem cancelada');
+  EXP.go('home');
+}
+
+function embFinalizadas(){ return S.embHist.filter(e => e.status === 'finalizada'); }
+function acharEmb(id){
+  return S.embHist.find(e => e.id === id) || (S.emb && S.emb.id === id ? S.emb : null);
+}
+/* Separações já finalizadas que ainda não têm embalagem — a fila do setor. */
+function aguardandoEmbalagem(){
+  const feitas = new Set(S.embHist.filter(e => e.status === 'finalizada').map(e => e.pv));
+  return finalizadas().filter(s => !feitas.has(s.pv) && !(S.emb && S.emb.pv === s.pv));
+}
+
 /* ── MÉTRICAS ─────────────────────────────────────────────────────────── */
 function finalizadas(){ return S.historico.filter(s => s.status === 'finalizada'); }
 
@@ -780,8 +1200,10 @@ function metricas(lista){
    ══════════════════════════════════════════════════════════════════════════ */
 
 function pendentes(){
-  return S.historico.filter(s => s.status === 'finalizada' && s.sync !== 'ok');
+  return [...S.historico, ...S.embHist]
+    .filter(r => r.status === 'finalizada' && r.sync !== 'ok');
 }
+const ehEmbalagem = r => String(r.id).startsWith('EMB-');
 
 function payload(sep){
   return {
@@ -818,10 +1240,59 @@ function payload(sep){
   };
 }
 
+function payloadEmb(e){
+  return {
+    action: 'embalagem',
+    abaEmbalagem: S.cfg.abaEmbalagem,
+    abaItens: S.cfg.abaEmbItens,
+    abaVolumes: S.cfg.abaVolumes,
+    embalagem: {
+      ID: e.id,
+      PV: e.pv,
+      ID_Separacao: e.sepId || '',
+      Operador: e.operador || '',
+      Data: fmtData(e.inicio),
+      Inicio: isoLocal(e.inicio),
+      Fim: isoLocal(e.fim),
+      Duracao_seg: Math.round((e.duracaoMs||0)/1000),
+      Duracao: fmtDur(e.duracaoMs),
+      Qtd_Itens: e.itens.length,
+      Qtd_Volumes: e.volumes.length,
+      Itens_Com_Foto: e.itens.filter(i => i.fotoId).length,
+      Status: e.status,
+      Observacao: e.obs || ''
+    },
+    itens: e.itens.map(i => ({
+      ID_Embalagem: e.id,
+      PV: e.pv,
+      Seq: i.seq,
+      Rastreabilidade: i.rastreabilidade,
+      Etiqueta_Final: i.etiquetaFinal,
+      Conferido: i.conferido ? 'sim' : 'nao',
+      Fora_Da_Separacao: i.foraDaSeparacao ? 'sim' : 'nao',
+      /* A foto fica no aparelho: a planilha registra que ela existe e o
+         identificador local, não a imagem. */
+      Foto: i.fotoId ? 'sim' : 'nao',
+      Foto_ID: i.fotoId || '',
+      Data_Hora: isoLocal(i.ts),
+      Duracao_seg: Math.round((i.duracaoMs||0)/1000),
+      Operador: e.operador || ''
+    })),
+    volumes: e.volumes.map(v => ({
+      ID_Embalagem: e.id,
+      PV: e.pv,
+      Seq: v.seq,
+      Codigo_Volume: v.codigo,
+      Data_Hora: isoLocal(v.ts),
+      Operador: e.operador || ''
+    }))
+  };
+}
+
 async function enviar(sep){
   const url = (S.cfg.appsScriptUrl||'').trim();
   if(!url) return false;
-  const body = JSON.stringify(payload(sep));
+  const body = JSON.stringify(ehEmbalagem(sep) ? payloadEmb(sep) : payload(sep));
   try{
     // text/plain evita o preflight OPTIONS, que o Apps Script não responde.
     const res = await fetch(url, {
@@ -878,7 +1349,7 @@ async function sincronizar(manual){
   sincronizando = false;
   statusSync();
   if(manual || ok){
-    toast(ok ? `${ok} separação(ões) enviada(s) ao Sheets` : 'Envio falhou — vamos tentar de novo',
+    toast(ok ? `${ok} registro(s) enviado(s) ao Sheets` : 'Envio falhou — vamos tentar de novo',
           ok ? 'ok' : 'err');
   }
   if(S.tela === 'det') renderDet();
@@ -1019,7 +1490,9 @@ const Scanner = {
       return;
     }
 
-    if(this.alvo === 'item' && S.cfg.scanContinuo){
+    if(this.alvo === 'embVolume'){
+      $('scan-msg').textContent = `OK · ${S.emb ? S.emb.volumes.length : 0} volume(s). Leia a próxima caixa.`;
+    } else if(this.alvo === 'item' && S.cfg.scanContinuo){
       $('scan-msg').textContent = `OK · ${extrair(codigo, S.cfg.regexItem)} — ${S.ativa ? S.ativa.itens.length : 0} item(ns). Leia o próximo.`;
       $('scan-sub').textContent = S.ativa ? `${rotuloPV(S.ativa.pv)} · ${S.ativa.itens.length} lido(s)` : '';
     } else {
@@ -1049,10 +1522,26 @@ const Scanner = {
   }
 };
 
+/* Qual leitura o coletor bluetooth alimenta quando nenhum leitor está
+   aberto: depende da tela e, na embalagem, do passo corrente. */
+function alvoPadrao(){
+  if(S.tela === 'emb' && S.emb){
+    if(S.embPasso && S.embPasso.fase === 'conferir') return 'embEtiqueta';
+    if(S.embPasso && S.embPasso.fase === 'foto') return '';
+    return 'embItem';
+  }
+  if(S.tela === 'emb') return 'embPv';
+  return S.ativa ? 'item' : 'pv';
+}
+
 /* Encaminha um código lido (câmera, leitor bluetooth ou digitação) */
 function entregar(alvo, codigo){
   if(alvo === 'pv') return iniciarSeparacao(codigo);
   if(alvo === 'item') return addItem(codigo);
+  if(alvo === 'embPv') return iniciarEmbalagem(codigo);
+  if(alvo === 'embItem') return embLerItem(codigo);
+  if(alvo === 'embEtiqueta') return embConferir(codigo);
+  if(alvo === 'embVolume') return embAddVolume(codigo);
   return false;
 }
 
@@ -1074,7 +1563,7 @@ document.addEventListener('keydown', e => {
     wedgeBuf = '';
     if(cod.length >= 3){
       e.preventDefault();
-      const alvo = Scanner.ativo ? Scanner.alvo : (S.ativa ? 'item' : 'pv');
+      const alvo = Scanner.ativo ? Scanner.alvo : alvoPadrao();
       entregar(alvo, cod);
       if(!Scanner.ativo) render();
     }
@@ -1091,31 +1580,40 @@ document.addEventListener('keydown', e => {
    BOTTOM SHEET — confirmação e digitação manual
    ══════════════════════════════════════════════════════════════════════════ */
 
-let sheetOnOk = null;
-function confirmar({titulo, texto, ok='Confirmar', okCls='btn-marca', cancelar='Voltar', onOk}){
-  sheetOnOk = onOk;
+let sheetOnOk = null, sheetOnCancelar = null;
+function confirmar({titulo, texto, ok='Confirmar', okCls='btn-marca', cancelar='Voltar', onOk, onCancelar}){
+  calarToast();
+  sheetOnOk = onOk; sheetOnCancelar = onCancelar;
   $('sheet-body').innerHTML = `
     <div class="sheet-grip"></div>
     <div class="sheet-t">${titulo}</div>
     <div class="sheet-s">${texto}</div>
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="EXP.sheetClose()">${esc(cancelar)}</button>
+      <button class="btn btn-ghost" onclick="EXP.sheetCancelar()">${esc(cancelar)}</button>
       <button class="btn ${okCls}" onclick="EXP.sheetOk()">${esc(ok)}</button>
     </div>`;
   $('sheet').classList.add('on');
 }
+const ROTULO_MANUAL = {
+  pv:          ['Digitar número do PV', 'Número do pedido de venda que será separado.', 'Ex.: PV-10233'],
+  item:        ['Digitar rastreabilidade', 'Número de rastreabilidade da etiqueta do item (pedido de compra).', 'Ex.: OC-4512'],
+  embPv:       ['Digitar número do PV', 'Pedido de venda que vai ser embalado.', 'Ex.: PV-10233'],
+  embItem:     ['Digitar código do item', 'Código do item que vai receber a etiqueta final.', 'Ex.: OC-4512'],
+  embEtiqueta: ['Digitar etiqueta final', 'Código da etiqueta final aplicada no produto.', 'Ex.: OC-4512'],
+  embVolume:   ['Digitar código da caixa', 'Código da etiqueta de volume que saiu no fim.', 'Ex.: CX-0012']
+};
+
 function pedirCodigo(alvo){
-  const item = alvo === 'item';
-  sheetOnOk = null;
+  calarToast();
+  sheetOnOk = null; sheetOnCancelar = null;
+  const [tit, sub, ph] = ROTULO_MANUAL[alvo] || ROTULO_MANUAL.pv;
   $('sheet-body').innerHTML = `
     <div class="sheet-grip"></div>
-    <div class="sheet-t">${item ? 'Digitar rastreabilidade' : 'Digitar número do PV'}</div>
-    <div class="sheet-s">${item
-      ? 'Número de rastreabilidade da etiqueta do item (pedido de compra).'
-      : 'Número do pedido de venda que será separado.'}</div>
+    <div class="sheet-t">${tit}</div>
+    <div class="sheet-s">${sub}</div>
     <div class="fld">
       <input id="man-input" class="mono" inputmode="text" autocapitalize="characters"
-             autocomplete="off" placeholder="${item ? 'Ex.: OC-4512' : 'Ex.: PV-10233'}">
+             autocomplete="off" placeholder="${ph}">
     </div>
     <div class="btn-row">
       <button class="btn btn-ghost" onclick="EXP.sheetClose()">Cancelar</button>
@@ -1138,6 +1636,7 @@ function render(){
   statusSync();
   if(S.tela === 'home') renderHome();
   else if(S.tela === 'sep') renderSep();
+  else if(S.tela === 'emb') renderEmbTela();
   else if(S.tela === 'hist') renderHist();
   else if(S.tela === 'det') renderDet();
   else if(S.tela === 'cfg') renderCfg();
@@ -1179,6 +1678,19 @@ function renderHome(){
     <div class="kpi"><div class="kpi-v">${m.nItens}</div><div class="kpi-l">Itens lidos</div></div>
     <div class="kpi"><div class="kpi-v">${m.medioMs!=null?fmtDurCurto(m.medioMs):'—'}</div><div class="kpi-l">Tempo médio/PV</div></div>
   </div>`;
+
+  const fila = aguardandoEmbalagem();
+  if(fila.length){
+    html += `<button class="row" style="border-color:var(--navy);margin-bottom:12px"
+      onclick="EXP.go('emb')">
+      <div class="row-b">
+        <div class="row-t" style="font-family:var(--font)">Aguardando embalagem</div>
+        <div class="row-s">${fila.length} PV(s) separado(s) prontos para embalar</div>
+      </div>
+      <div class="row-r"><div class="row-v num">${fila.length}</div>
+        <div class="row-vs">na fila</div></div>
+    </button>`;
+  }
 
   html += `<div class="sec-title">Últimas separações</div>`;
   if(!recentes.length){
@@ -1280,8 +1792,247 @@ function renderSep(){
   <div style="height:10px"></div>`;
 }
 
+/* ── EMBALAGEM ────────────────────────────────────────────────────────── */
+function renderEmb(){
+  if(!S.emb){ EXP.go('home'); return; }
+  const e = S.emb, p = S.embPasso;
+  const faltam = e.esperados.length
+    ? e.esperados.filter(c => !e.itens.some(i => i.rastreabilidade === c)).length : null;
+
+  // O passo corrente conduz a tela: um alvo por vez, sem ambiguidade.
+  let passo = '';
+  if(!p){
+    passo = `
+    <button class="btn btn-marca btn-lg" style="margin-bottom:9px" onclick="EXP.embLerItem()">
+      ${IC.escanear} Ler código do item
+    </button>
+    <button class="btn btn-ghost" style="margin-bottom:16px" onclick="EXP.embDigitarItem()">
+      ${IC.teclado} Digitar código do item
+    </button>`;
+  } else if(p.fase === 'conferir'){
+    passo = `
+    <div class="passo">
+      <div class="passo-n">2 de 3</div>
+      <div class="passo-t">Aplique a etiqueta final e leia para conferir</div>
+      <div class="passo-cod mono">${esc(p.item)}</div>
+      ${p.foraDaSeparacao ? `<div class="passo-aviso">Este item não estava na separação deste PV.</div>` : ''}
+      ${p.divergencia ? `<div class="passo-erro">
+        Última leitura: <b class="mono">${esc(p.divergencia.lido)}</b> — não confere.
+      </div>` : ''}
+    </div>
+    <button class="btn btn-marca btn-lg" style="margin-bottom:9px" onclick="EXP.embLerEtiqueta()">
+      ${IC.escanear} Ler etiqueta final
+    </button>
+    <div class="btn-row" style="margin-bottom:16px">
+      <button class="btn btn-ghost btn-sm" onclick="EXP.embDigitarEtiqueta()">${IC.teclado} Digitar</button>
+      <button class="btn btn-ghost btn-sm" onclick="EXP.embCancelarPasso()">Trocar de item</button>
+    </div>`;
+  } else if(p.fase === 'foto'){
+    passo = `
+    <div class="passo passo-ok">
+      <div class="passo-n">3 de 3</div>
+      <div class="passo-t">Etiqueta conferida. Tire a foto do item embalado.</div>
+      <div class="passo-cod mono">${esc(p.item)}</div>
+    </div>
+    <button class="btn btn-marca btn-lg" style="margin-bottom:9px" onclick="EXP.embFoto()">
+      ${IC.camera} Tirar foto
+    </button>
+    <div class="btn-row" style="margin-bottom:16px">
+      <button class="btn btn-ghost btn-sm" onclick="EXP.embPularFoto()">Registrar sem foto</button>
+      <button class="btn btn-ghost btn-sm" onclick="EXP.embCancelarPasso()">Cancelar item</button>
+    </div>`;
+  }
+
+  $('sc-emb').innerHTML = `
+  <div class="hero">
+    <div class="hero-lbl">Embalando</div>
+    <div class="hero-pv">${esc(rotuloPV(e.pv))}</div>
+    <div class="hero-timer num">${fmtDur(Date.now() - e.inicio)}</div>
+    <div class="hero-sub">Início ${fmtHora(e.inicio)}${e.operador ? ' · ' + esc(e.operador) : ''}</div>
+    <div class="hero-chips">
+      <div class="hchip">${e.itens.length} embalado(s)</div>
+      ${faltam !== null ? `<div class="hchip">${faltam} a embalar</div>` : ''}
+      <div class="hchip">${e.volumes.length} volume(s)</div>
+    </div>
+  </div>
+
+  ${passo}
+
+  <div class="sec-title">Itens embalados (${e.itens.length})</div>
+  ${e.itens.length ? [...e.itens].reverse().map(i => `
+    <div class="item">
+      <div class="item-n">${i.seq}</div>
+      <div class="item-b">
+        <div class="item-code">${esc(i.rastreabilidade)}</div>
+        <div class="item-meta">
+          ${fmtHora(i.ts)} · ${fmtDurCurto(i.duracaoMs)}
+          ${i.fotoId ? '<span class="tag tag-g">foto</span>' : '<span class="tag tag-n">sem foto</span>'}
+          ${i.foraDaSeparacao ? '<span class="tag tag-y">fora da separação</span>' : ''}
+        </div>
+      </div>
+      <button class="item-x" onclick="EXP.embRemoverItem(${i.seq})" aria-label="Remover item ${i.seq}">
+        ${IC.fechar}</button>
+    </div>`).join('')
+   : `<div class="empty">
+        <div class="empty-i">${IC.etiqueta}</div>
+        <div class="empty-t">Nenhum item embalado ainda</div>
+        <div class="empty-s">Leia o código do item, aplique a etiqueta final<br>e leia de novo para conferir.</div>
+      </div>`}
+
+  <div class="sec-title">Volumes
+    <button class="btn btn-ghost btn-sm" onclick="EXP.embLerVolume()">${IC.caixa} Ler caixa</button>
+  </div>
+  ${e.volumes.length ? e.volumes.map(v => `
+    <div class="item">
+      <div class="item-n">${v.seq}</div>
+      <div class="item-b">
+        <div class="item-code">${esc(v.codigo)}</div>
+        <div class="item-meta">${fmtHora(v.ts)}</div>
+      </div>
+      <button class="item-x" onclick="EXP.embRemoverVolume(${v.seq})" aria-label="Remover volume ${v.seq}">
+        ${IC.fechar}</button>
+    </div>`).join('')
+   : `<div class="empty" style="padding:16px">
+        <div class="empty-s">A etiqueta da caixa sai no fim, com os volumes.<br>Leia cada caixa aqui.</div>
+      </div>`}
+
+  <div class="fld" style="margin-top:16px">
+    <label>Observação (opcional)</label>
+    <textarea id="emb-obs" rows="2" placeholder="Ex.: caixa 2 com reforço"
+      oninput="EXP.embObs(this.value)">${esc(e.obs||'')}</textarea>
+  </div>
+
+  <button class="btn btn-green btn-lg" style="margin-bottom:9px" onclick="EXP.pedirFinalizarEmb()">
+    ${IC.check} Finalizar embalagem
+  </button>
+  <button class="btn btn-red" onclick="EXP.pedirCancelarEmb()">Cancelar embalagem</button>
+  <div style="height:10px"></div>`;
+}
+
+/* Sem embalagem aberta, a aba mostra a fila de PVs já separados. */
+function renderEmbTela(){
+  if(S.emb){ renderEmb(); return; }
+  const fila = aguardandoEmbalagem();
+  const hoje = embFinalizadas().filter(e => ehHoje(e.fim));
+  $('sc-emb').innerHTML = `
+  <button class="btn btn-marca btn-lg" style="margin-bottom:9px" onclick="EXP.embLerPV()">
+    ${IC.escanear} Ler QR do PV a embalar
+  </button>
+  <button class="btn btn-ghost" style="margin-bottom:14px" onclick="EXP.embDigitarPV()">
+    ${IC.teclado} Digitar número do PV
+  </button>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-v num">${fila.length}</div><div class="kpi-l">Na fila</div></div>
+    <div class="kpi"><div class="kpi-v num">${hoje.length}</div><div class="kpi-l">Embaladas hoje</div></div>
+    <div class="kpi"><div class="kpi-v num">${hoje.reduce((t,e)=>t+e.volumes.length,0)}</div><div class="kpi-l">Volumes hoje</div></div>
+  </div>
+
+  <div class="sec-title">Separados aguardando embalagem (${fila.length})</div>
+  ${fila.length ? fila.map(sp => `
+    <button class="row" onclick="EXP.embDeSeparacao('${sp.id}')">
+      <div class="row-b">
+        <div class="row-t">${esc(rotuloPV(sp.pv))}</div>
+        <div class="row-s">${fmtData(sp.fim)} · ${sp.itens.length} item(ns) separado(s)
+          ${sp.operador ? '· ' + esc(sp.operador) : ''}</div>
+      </div>
+      <div class="row-r"><div class="row-v num">${sp.itens.length}</div>
+        <div class="row-vs">itens</div></div>
+    </button>`).join('')
+   : `<div class="empty">
+        <div class="empty-i">${IC.caixa}</div>
+        <div class="empty-t">Nada aguardando embalagem</div>
+        <div class="empty-s">PVs finalizados na separação aparecem aqui.<br>Dá para ler o QR de um PV mesmo assim.</div>
+      </div>`}
+  <div style="height:10px"></div>`;
+}
+
+/* ── DETALHE DA EMBALAGEM ───────────────────────────────────────────── */
+function renderDetEmb(e){
+  const comFoto = e.itens.filter(i => i.fotoId).length;
+  // A tela de detalhe serve às duas etapas; o cabeçalho acompanha.
+  $('top-title').textContent = 'Detalhe da embalagem';
+  $('top-sub').textContent = 'Conferência, fotos e volumes';
+  $('sc-det').innerHTML = `
+  <div class="hero">
+    <div class="hero-lbl">${e.status === 'cancelada' ? 'Embalagem cancelada' : 'Embalagem concluída'}</div>
+    <div class="hero-pv">${esc(rotuloPV(e.pv))}</div>
+    <div class="hero-timer num">${fmtDur(e.duracaoMs)}</div>
+    <div class="hero-sub">${e.itens.length} item(ns) · ${e.volumes.length} volume(s)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Registro</div>
+    <div class="dl"><span class="dl-k">Operador</span><span class="dl-v">${esc(e.operador || '—')}</span></div>
+    <div class="dl"><span class="dl-k">Início</span><span class="dl-v">${fmtDataHora(e.inicio)}</span></div>
+    <div class="dl"><span class="dl-k">Fim</span><span class="dl-v">${fmtDataHora(e.fim)}</span></div>
+    <div class="dl"><span class="dl-k">Duração</span><span class="dl-v">${fmtDur(e.duracaoMs)}</span></div>
+    <div class="dl"><span class="dl-k">Itens conferidos</span><span class="dl-v">${e.itens.length}</span></div>
+    <div class="dl"><span class="dl-k">Com foto</span><span class="dl-v">${comFoto} de ${e.itens.length}</span></div>
+    <div class="dl"><span class="dl-k">Volumes</span><span class="dl-v">${e.volumes.length}</span></div>
+    ${e.sepId ? `<div class="dl"><span class="dl-k">Separação</span>
+      <span class="dl-v mono" style="font-size:11.5px">${esc(e.sepId)}</span></div>` : ''}
+    ${e.obs ? `<div class="dl"><span class="dl-k">Observação</span><span class="dl-v">${esc(e.obs)}</span></div>` : ''}
+    <div class="dl"><span class="dl-k">Sheets</span><span class="dl-v">${
+      e.sync === 'ok' ? '<span class="tag tag-g">enviado</span>'
+      : e.status !== 'finalizada' ? '<span class="tag tag-n">não se aplica</span>'
+      : '<span class="tag tag-y">pendente</span>'}</span></div>
+    <div class="dl"><span class="dl-k">ID</span><span class="dl-v mono" style="font-size:11.5px">${esc(e.id)}</span></div>
+  </div>
+
+  <div class="sec-title">Itens conferidos (${e.itens.length})</div>
+  ${e.itens.length ? e.itens.map(i => `
+    <div class="item">
+      <div class="item-n">${i.seq}</div>
+      <div class="item-b">
+        <div class="item-code">${esc(i.rastreabilidade)}</div>
+        <div class="item-meta">${fmtHora(i.ts)} · ${fmtDurCurto(i.duracaoMs)}
+          ${i.foraDaSeparacao ? '<span class="tag tag-y">fora da separação</span>' : ''}</div>
+      </div>
+      ${i.fotoId ? `<button class="item-x" onclick="EXP.verFoto('${i.fotoId}')"
+        aria-label="Ver foto do item ${i.seq}">${IC.camera}</button>`
+       : '<span class="tag tag-n">sem foto</span>'}
+    </div>`).join('') : `<div class="empty"><div class="empty-s">Nenhum item registrado.</div></div>`}
+
+  <div class="sec-title">Volumes (${e.volumes.length})</div>
+  ${e.volumes.length ? e.volumes.map(v => `
+    <div class="item">
+      <div class="item-n">${v.seq}</div>
+      <div class="item-b">
+        <div class="item-code">${esc(v.codigo)}</div>
+        <div class="item-meta">${fmtHora(v.ts)}</div>
+      </div>
+    </div>`).join('') : `<div class="empty" style="padding:16px">
+      <div class="empty-s">Nenhum volume registrado.</div></div>`}
+
+  <div class="btn-row" style="margin-top:14px">
+    ${e.sync !== 'ok' && e.status === 'finalizada'
+      ? `<button class="btn btn-dark btn-sm" onclick="EXP.sincronizar(true)">${IC.enviar} Enviar ao Sheets</button>` : ''}
+    ${comFoto ? `<button class="btn btn-ghost btn-sm" onclick="EXP.baixarFotos('${e.id}')">
+      ${IC.baixar} Fotos (${comFoto})</button>` : ''}
+  </div>
+  <div style="height:10px"></div>`;
+}
+
 /* ── HISTÓRICO ────────────────────────────────────────────────────────── */
+function linhaEmb(e){
+  const tag = e.sync === 'ok' ? '<span class="tag tag-g">enviado</span>'
+                              : '<span class="tag tag-y">pendente</span>';
+  return `<button class="row" onclick="EXP.det('${e.id}')">
+    <div class="row-b">
+      <div class="row-t">${esc(rotuloPV(e.pv))}</div>
+      <div class="row-s">${fmtData(e.fim)} · ${fmtHora(e.fim)} · ${e.itens.length} item(ns) ·
+        ${e.volumes.length} volume(s) ${e.operador ? '· ' + esc(e.operador) : ''} ${tag}</div>
+    </div>
+    <div class="row-r">
+      <div class="row-v num">${fmtDur(e.duracaoMs)}</div>
+      <div class="row-vs">embalagem</div>
+    </div>
+  </button>`;
+}
+
 function renderHist(){
+  if(S.histAba === 'emb') return renderHistEmb();
   const todas = finalizadas();
   const agora = Date.now();
   const lista = S.histFiltro === 'hoje' ? todas.filter(s => ehHoje(s.fim))
@@ -1291,6 +2042,7 @@ function renderHist(){
   const rot = { hoje:'Hoje', '7d':'7 dias', tudo:'Tudo' };
 
   $('sc-hist').innerHTML = `
+  ${abasHist()}
   <div style="display:flex;gap:7px;margin-bottom:14px">
     ${['hoje','7d','tudo'].map(f => `
       <button class="btn btn-sm ${S.histFiltro===f?'btn-dark':'btn-ghost'}" style="flex:1"
@@ -1322,8 +2074,64 @@ function renderHist(){
   <div style="height:10px"></div>`;
 }
 
+function abasHist(){
+  const b = (k, r) => `<button class="btn btn-sm ${S.histAba===k?'btn-dark':'btn-ghost'}"
+    style="flex:1" onclick="EXP.histAba('${k}')">${r}</button>`;
+  return `<div style="display:flex;gap:7px;margin-bottom:10px">
+    ${b('sep','Separações')}${b('emb','Embalagens')}</div>`;
+}
+
+function renderHistEmb(){
+  const todas = embFinalizadas();
+  const agora = Date.now();
+  const lista = S.histFiltro === 'hoje' ? todas.filter(e => ehHoje(e.fim))
+              : S.histFiltro === '7d'   ? todas.filter(e => agora - e.fim < 7*864e5)
+              : todas;
+  const rot = { hoje:'Hoje', '7d':'7 dias', tudo:'Tudo' };
+  const nItens = lista.reduce((t,e) => t + e.itens.length, 0);
+  const nVol = lista.reduce((t,e) => t + e.volumes.length, 0);
+  const totalMs = lista.reduce((t,e) => t + (e.duracaoMs||0), 0);
+
+  $('sc-hist').innerHTML = `
+  ${abasHist()}
+  <div style="display:flex;gap:7px;margin-bottom:14px">
+    ${['hoje','7d','tudo'].map(f => `
+      <button class="btn btn-sm ${S.histFiltro===f?'btn-dark':'btn-ghost'}" style="flex:1"
+        onclick="EXP.filtro('${f}')">${rot[f]}</button>`).join('')}
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-v num">${lista.length}</div><div class="kpi-l">PVs embalados</div></div>
+    <div class="kpi"><div class="kpi-v num">${nItens}</div><div class="kpi-l">Itens conferidos</div></div>
+    <div class="kpi"><div class="kpi-v num">${nVol}</div><div class="kpi-l">Volumes</div></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-v num">${lista.length?fmtDurCurto(totalMs/lista.length):'—'}</div>
+      <div class="kpi-l">Médio/PV</div></div>
+    <div class="kpi"><div class="kpi-v num">${nItens?fmtDurCurto(totalMs/nItens):'—'}</div>
+      <div class="kpi-l">Médio/item</div></div>
+    <div class="kpi"><div class="kpi-v num">${fmtDurCurto(totalMs)}</div>
+      <div class="kpi-l">Tempo total</div></div>
+  </div>
+
+  <div class="sec-title">Embalagens (${lista.length})</div>
+  ${lista.length ? lista.map(linhaEmb).join('') : `<div class="empty">
+      <div class="empty-i">${IC.etiqueta}</div>
+      <div class="empty-t">Nada no período</div>
+      <div class="empty-s">Troque o filtro acima ou registre uma embalagem.</div>
+    </div>`}
+
+  ${lista.length ? `<div class="btn-row" style="margin-top:14px">
+    <button class="btn btn-ghost btn-sm" onclick="EXP.exportar('emb')">${IC.baixar} CSV embalagens</button>
+    <button class="btn btn-ghost btn-sm" onclick="EXP.exportar('embItens')">${IC.baixar} CSV itens</button>
+  </div>` : ''}
+  <div style="height:10px"></div>`;
+}
+
 /* ── DETALHE ──────────────────────────────────────────────────────────── */
 function renderDet(){
+  const e = acharEmb(S.detId);
+  if(e){ renderDetEmb(e); return; }
   const s = acharSep(S.detId);
   if(!s){ EXP.go('hist'); return; }
   const porItem = s.itens.length ? s.duracaoMs / s.itens.length : null;
@@ -1428,6 +2236,35 @@ function renderCfg(){
   </div>
 
   <div class="card">
+    <div class="card-title">Embalagem</div>
+    ${tog('fotoObrigatoria','Abrir a câmera após conferir','Pede a foto automaticamente quando a etiqueta confere')}
+    <div class="fld" style="margin-top:11px;margin-bottom:0">
+      <label>Regex da etiqueta de caixa (opcional)</label>
+      <input class="mono" id="cfg-rvol" value="${esc(c.regexVolume)}" placeholder="ex.: CX[-\\s]?(\\d+)"
+             autocapitalize="off" autocomplete="off" spellcheck="false"
+             oninput="EXP.cfg('regexVolume', this.value)">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fotos no aparelho</div>
+    <div class="dl"><span class="dl-k">Guardadas</span><span class="dl-v num" id="cfg-fotos-n">—</span></div>
+    <div class="dl"><span class="dl-k">Espaço usado</span><span class="dl-v num" id="cfg-fotos-mb">—</span></div>
+    <div class="note" style="margin:11px 0 0">
+      <div class="note-i">!</div>
+      <div class="note-b">
+        <div class="note-t">As fotos não saem do aparelho sozinhas</div>
+        <div class="note-s">Elas não vão para o Sheets. Se o celular for trocado ou limpo
+          sem exportar, as fotos se perdem.</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:11px">
+      <button class="btn btn-ghost btn-sm" onclick="EXP.baixarTodasFotos()">${IC.baixar} Exportar ZIP</button>
+      <button class="btn btn-red btn-sm" onclick="EXP.limparFotosEnviadas()">Limpar enviadas</button>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="card-title">Google Sheets</div>
     <div class="fld">
       <label>URL do Apps Script</label>
@@ -1446,6 +2283,11 @@ function renderCfg(){
         <input id="cfg-aba2" value="${esc(c.abaItens)}" oninput="EXP.cfg('abaItens', this.value)">
       </div>
     </div>
+    <div class="fld" style="margin-top:11px;margin-bottom:0">
+      <div class="hint">A embalagem usa as abas <b>${esc(c.abaEmbalagem)}</b>,
+        <b>${esc(c.abaEmbItens)}</b> e <b>${esc(c.abaVolumes)}</b>, criadas sozinhas na
+        primeira gravação.</div>
+    </div>
     <button class="btn btn-dark btn-sm" style="width:100%;margin-top:13px" onclick="EXP.sincronizar(true)">
       ${IC.enviar} Enviar pendentes agora (${pendentes().length})
     </button>
@@ -1453,14 +2295,21 @@ function renderCfg(){
 
   <div class="card">
     <div class="card-title">Dados no aparelho</div>
-    <div class="dl"><span class="dl-k">Separações guardadas</span><span class="dl-v">${S.historico.length}</span></div>
+    <div class="dl"><span class="dl-k">Separações guardadas</span><span class="dl-v num">${S.historico.length}</span></div>
+    <div class="dl"><span class="dl-k">Embalagens guardadas</span><span class="dl-v num">${S.embHist.length}</span></div>
     <div class="dl"><span class="dl-k">Aguardando envio</span><span class="dl-v">${pendentes().length}</span></div>
     <div class="btn-row" style="margin-top:13px">
       <button class="btn btn-ghost btn-sm" onclick="EXP.backup()">${IC.baixar} Backup JSON</button>
       <button class="btn btn-red btn-sm" onclick="EXP.pedirLimpar()">Limpar histórico</button>
     </div>
   </div>
-  <div class="center mut" style="font-size:11px;padding:6px 0 14px">ABC Parts · Expedição e Separação · v1</div>`;
+  <div class="center mut" style="font-size:11px;padding:6px 0 14px">ABC Parts · Expedição e Separação · v2</div>`;
+
+  Fotos.uso().then(u => {
+    const n = $('cfg-fotos-n'), mb = $('cfg-fotos-mb');
+    if(n) n.textContent = u.n;
+    if(mb) mb.textContent = (u.bytes/1048576).toFixed(1) + ' MB';
+  }).catch(() => {});
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1484,9 +2333,32 @@ function baixar(nome, conteudo, tipo){
 }
 
 function exportarCSV(qual){
+  const hoje = `${new Date().getFullYear()}${pad(new Date().getMonth()+1)}${pad(new Date().getDate())}`;
+
+  if(qual === 'emb' || qual === 'embItens'){
+    const le = embFinalizadas();
+    if(!le.length){ toast('Nada para exportar', 'err'); return; }
+    if(qual === 'emb'){
+      const linhas = [['ID','PV','ID_Separacao','Operador','Data','Inicio','Fim','Duracao_seg',
+                       'Duracao','Qtd_Itens','Qtd_Volumes','Itens_Com_Foto','Status','Observacao']];
+      le.forEach(e => { const p = payloadEmb(e).embalagem;
+        linhas.push([p.ID,p.PV,p.ID_Separacao,p.Operador,p.Data,p.Inicio,p.Fim,p.Duracao_seg,
+                     p.Duracao,p.Qtd_Itens,p.Qtd_Volumes,p.Itens_Com_Foto,p.Status,p.Observacao]); });
+      baixar(`embalagens_${hoje}.csv`, csv(linhas));
+    } else {
+      const linhas = [['ID_Embalagem','PV','Seq','Rastreabilidade','Etiqueta_Final','Conferido',
+                       'Fora_Da_Separacao','Foto','Foto_ID','Data_Hora','Duracao_seg','Operador']];
+      le.forEach(e => payloadEmb(e).itens.forEach(i =>
+        linhas.push([i.ID_Embalagem,i.PV,i.Seq,i.Rastreabilidade,i.Etiqueta_Final,i.Conferido,
+                     i.Fora_Da_Separacao,i.Foto,i.Foto_ID,i.Data_Hora,i.Duracao_seg,i.Operador])));
+      baixar(`embalagem_itens_${hoje}.csv`, csv(linhas));
+    }
+    toast('CSV gerado', 'ok');
+    return;
+  }
+
   const l = finalizadas();
   if(!l.length){ toast('Nada para exportar', 'err'); return; }
-  const hoje = `${new Date().getFullYear()}${pad(new Date().getMonth()+1)}${pad(new Date().getDate())}`;
   if(qual === 'sep'){
     const linhas = [['ID','PV','Operador','Data','Inicio','Fim','Liberado_Producao',
                      'Duracao_seg','Duracao','Qtd_Itens','Tempo_Medio_Item_seg','Status','Observacao']];
@@ -1522,13 +2394,150 @@ function textoResumo(s){
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+   EXPORTAÇÃO DE FOTOS — ZIP
+   As fotos ficam no aparelho; este é o caminho para tirá-las de lá. ZIP sem
+   compressão (método "store"): JPEG já está comprimido, comprimir de novo só
+   gastaria tempo. Escrito à mão para não trazer dependência nova ao app.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const _crcTab = (() => {
+  const t = new Uint32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i = 0; i < u8.length; i++) c = _crcTab[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function dosDataHora(d){
+  return {
+    data: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    hora: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)
+  };
+}
+
+async function montarZip(arquivos){
+  const cod = new TextEncoder();
+  const partes = [], central = [];
+  let desloc = 0;
+
+  for(const a of arquivos){
+    const nome = cod.encode(a.nome);
+    const dados = new Uint8Array(await a.blob.arrayBuffer());
+    const crc = crc32(dados);
+    const { data, hora } = dosDataHora(a.data || new Date());
+
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);   // assinatura do cabeçalho local
+    local.setUint16(4, 20, true);           // versão necessária
+    local.setUint16(6, 0x0800, true);       // nomes em UTF-8
+    local.setUint16(8, 0, true);            // método store
+    local.setUint16(10, hora, true);
+    local.setUint16(12, data, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, dados.length, true);
+    local.setUint32(22, dados.length, true);
+    local.setUint16(26, nome.length, true);
+    local.setUint16(28, 0, true);
+    partes.push(new Uint8Array(local.buffer), nome, dados);
+
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true);      // assinatura do diretório central
+    cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+    cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, hora, true); cd.setUint16(14, data, true);
+    cd.setUint32(16, crc, true);
+    cd.setUint32(20, dados.length, true); cd.setUint32(24, dados.length, true);
+    cd.setUint16(28, nome.length, true);
+    cd.setUint32(42, desloc, true);
+    central.push(new Uint8Array(cd.buffer), nome);
+
+    desloc += 30 + nome.length + dados.length;
+  }
+
+  const tamCentral = central.reduce((s, p) => s + p.length, 0);
+  const fim = new DataView(new ArrayBuffer(22));
+  fim.setUint32(0, 0x06054b50, true);       // fim do diretório central
+  fim.setUint16(8, arquivos.length, true);
+  fim.setUint16(10, arquivos.length, true);
+  fim.setUint32(12, tamCentral, true);
+  fim.setUint32(16, desloc, true);
+
+  return new Blob([...partes, ...central, new Uint8Array(fim.buffer)],
+                  { type: 'application/zip' });
+}
+
+async function baixarFotosDe(embId){
+  const e = acharEmb(embId);
+  if(!e) return;
+  const comFoto = e.itens.filter(i => i.fotoId);
+  if(!comFoto.length){ toast('Esta embalagem não tem fotos', 'err'); return; }
+
+  toast('Preparando as fotos…');
+  const arquivos = [];
+  for(const i of comFoto){
+    const f = await Fotos.ler(i.fotoId);
+    if(f && f.blob){
+      const nome = `${e.pv}/${pad(i.seq)}_${i.rastreabilidade.replace(/[^\w.-]/g,'_')}.jpg`;
+      arquivos.push({ nome, blob: f.blob, data: new Date(i.ts) });
+    }
+  }
+  if(!arquivos.length){
+    toast('As fotos não estão mais no aparelho', 'err'); return;
+  }
+  baixar(`fotos_${e.pv}_${e.id}.zip`, await montarZip(arquivos), 'application/zip');
+  toast(`${arquivos.length} foto(s) exportada(s)`, 'ok');
+}
+
+async function baixarTodasFotos(){
+  const todas = await Fotos.todas();
+  if(!todas.length){ toast('Nenhuma foto guardada', 'err'); return; }
+  toast('Preparando as fotos…');
+  const arquivos = todas.map(f => ({
+    nome: `${f.pv || 'sem-pv'}/${(f.item || f.id).replace(/[^\w.-]/g,'_')}.jpg`,
+    blob: f.blob, data: new Date(f.ts)
+  }));
+  baixar(`fotos_embalagem_${Date.now()}.zip`, await montarZip(arquivos), 'application/zip');
+  toast(`${arquivos.length} foto(s) exportada(s)`, 'ok');
+}
+
+/* Limpa apenas as fotos de embalagens já enviadas ao Sheets — as pendentes
+   ficam, porque são a única cópia do que ainda não foi registrado. */
+async function limparFotosEnviadas(){
+  const enviadas = new Set(S.embHist.filter(e => e.sync === 'ok').map(e => e.id));
+  const todas = await Fotos.todas();
+  let n = 0, bytes = 0;
+  for(const f of todas){
+    if(enviadas.has(f.emb)){
+      bytes += f.blob ? f.blob.size : 0;
+      await Fotos.apagar(f.id); n++;
+    }
+  }
+  S.embHist.forEach(e => {
+    if(enviadas.has(e.id)) e.itens.forEach(i => { if(i.fotoId) i.fotoApagada = true; });
+  });
+  salvar();
+  toast(n ? `${n} foto(s) apagada(s) · ${(bytes/1048576).toFixed(1)} MB liberados` : 'Nada a apagar',
+        n ? 'ok' : undefined);
+  renderCfg();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    CONTROLADOR
    ══════════════════════════════════════════════════════════════════════════ */
 
-const TELAS = { home:'sc-home', sep:'sc-sep', hist:'sc-hist', det:'sc-det', cfg:'sc-cfg' };
+const TELAS = { home:'sc-home', sep:'sc-sep', emb:'sc-emb', hist:'sc-hist', det:'sc-det', cfg:'sc-cfg' };
 const TITULOS = {
   home: ['Expedição & Separação','ABC Parts'],
   sep:  ['Separação em andamento','Leia as etiquetas dos itens'],
+  emb:  ['Embalagem','Conferência, foto e volumes'],
   hist: ['Histórico','Separações registradas'],
   det:  ['Detalhe da separação','Rastreabilidade e tempos'],
   cfg:  ['Configurações','Operador, leitura e sincronia']
@@ -1544,12 +2553,14 @@ const EXP = {
     $('top-title').textContent = t;
     $('top-sub').textContent = sub;
     $('top-back').style.display = (tela === 'det' || tela === 'sep') ? '' : 'none';
+    if(tela !== 'emb' && Camera.ativa) Camera.fechar();
     $(TELAS[tela]).scrollTop = 0;
     render();
   },
-  back(){ EXP.go(S.tela === 'sep' ? 'home' : 'hist'); },
+  back(){ EXP.go(S.tela === 'sep' ? 'home' : S.tela === 'emb' ? 'home' : 'hist'); },
   det(id){ S.detId = id; EXP.go('det'); },
   filtro(f){ S.histFiltro = f; renderHist(); },
+  histAba(k){ S.histAba = k; renderHist(); },
 
   lerPV(){ Scanner.abrir('pv', 'Ler QR do PV', 'Pedido de venda a separar'); },
   lerItem(){
@@ -1571,8 +2582,9 @@ const EXP = {
     entregar(alvo, v);
     render();
   },
-  sheetClose(){ $('sheet').classList.remove('on'); sheetOnOk = null; },
+  sheetClose(){ $('sheet').classList.remove('on'); sheetOnOk = null; sheetOnCancelar = null; },
   sheetOk(){ const f = sheetOnOk; EXP.sheetClose(); if(f) f(); },
+  sheetCancelar(){ const f = sheetOnCancelar; EXP.sheetClose(); if(f) f(); },
 
   removerItem(seq){ removerItem(seq); },
   obs(v){ if(S.ativa){ S.ativa.obs = v; salvar(); } },
@@ -1619,6 +2631,90 @@ const EXP = {
                     `Item → <b>${esc(extrair(v, S.cfg.regexItem))}</b>`;
   },
 
+  /* ── EMBALAGEM ──────────────────────────────────────────────────── */
+  embLerPV(){ Scanner.abrir('embPv', 'Ler QR do PV', 'Pedido de venda a embalar'); },
+  embDigitarPV(){ pedirCodigo('embPv'); },
+  embDeSeparacao(sepId){
+    const sp = acharSep(sepId);
+    if(sp) iniciarEmbalagem(sp.pv, sp);
+  },
+  embLerItem(){ Scanner.abrir('embItem', 'Ler código do item',
+    S.emb ? `${rotuloPV(S.emb.pv)} · ${S.emb.itens.length} embalado(s)` : ''); },
+  embDigitarItem(){ pedirCodigo('embItem'); },
+  embLerEtiqueta(){ Scanner.abrir('embEtiqueta', 'Ler etiqueta final',
+    S.embPasso ? `Tem que dar ${S.embPasso.item}` : ''); },
+  embDigitarEtiqueta(){ pedirCodigo('embEtiqueta'); },
+  embLerVolume(){
+    if(!S.emb) return;
+    Scanner.abrir('embVolume', 'Ler etiqueta da caixa',
+      `${rotuloPV(S.emb.pv)} · ${S.emb.volumes.length} volume(s)`);
+  },
+  embDigitarVolume(){ pedirCodigo('embVolume'); },
+  embFoto(){
+    if(!S.embPasso) return;
+    Camera.abrir('Foto do item embalado', S.embPasso.item, blob => embGravarFoto(blob));
+  },
+  embPularFoto(){ embPularFoto(); },
+  embCancelarPasso(){ embCancelarPasso(); },
+  embRemoverItem(seq){ embRemoverItem(seq); },
+  embRemoverVolume(seq){ embRemoverVolume(seq); },
+  embObs(v){ if(S.emb){ S.emb.obs = v; salvar(); } },
+  camTirar(){ Camera.tirar(); },
+  camRefazer(){ Camera.refazer(); },
+  camUsar(){ Camera.usar(); },
+  camFechar(){ Camera.fechar(); },
+
+  async verFoto(fotoId){
+    const url = await Fotos.urlDe(fotoId);
+    if(!url){ toast('Esta foto não está mais no aparelho', 'err'); return; }
+    sheetOnOk = null; sheetOnCancelar = null;
+    $('sheet-body').innerHTML = `
+      <div class="sheet-grip"></div>
+      <img src="${url}" alt="Foto do item embalado"
+           style="width:100%;border-radius:var(--r);margin-bottom:12px">
+      <button class="btn btn-ghost" onclick="EXP.sheetClose()">Fechar</button>`;
+    $('sheet').classList.add('on');
+  },
+  baixarFotos(embId){ baixarFotosDe(embId); },
+  baixarTodasFotos(){ baixarTodasFotos(); },
+  limparFotosEnviadas(){
+    confirmar({
+      titulo: 'Apagar fotos já enviadas?',
+      texto: 'Só saem as fotos de embalagens que o Sheets já registrou. ' +
+             'As pendentes ficam, porque são a única cópia do que ainda não foi enviado.',
+      ok: 'Apagar', okCls: 'btn-red', onOk: limparFotosEnviadas
+    });
+  },
+
+  pedirFinalizarEmb(){
+    if(!S.emb) return;
+    const e = S.emb, dur = fmtDur(Date.now() - e.inicio);
+    const faltam = e.esperados.length
+      ? e.esperados.filter(c => !e.itens.some(i => i.rastreabilidade === c)).length : 0;
+    if(!e.itens.length){
+      confirmar({
+        titulo: 'Finalizar sem itens?',
+        texto: `Nenhum item foi conferido no <b>${esc(rotuloPV(e.pv))}</b>.`,
+        ok: 'Finalizar mesmo assim', okCls: 'btn-green', onOk: finalizarEmbalagem });
+      return;
+    }
+    confirmar({
+      titulo: 'Finalizar embalagem?',
+      texto: `<b>${esc(rotuloPV(e.pv))}</b> · <b>${e.itens.length}</b> item(ns) · ` +
+             `<b>${e.volumes.length}</b> volume(s) · tempo <b>${dur}</b>.` +
+             (faltam ? `<br><br><b>Atenção:</b> ${faltam} item(ns) da separação não foram embalados.` : '') +
+             (!e.volumes.length ? `<br><br>Nenhuma caixa foi lida.` : ''),
+      ok: 'Finalizar', okCls: 'btn-green', onOk: finalizarEmbalagem });
+  },
+  pedirCancelarEmb(){
+    if(!S.emb) return;
+    confirmar({
+      titulo: 'Cancelar embalagem?',
+      texto: `As ${S.emb.itens.length} conferência(s) do <b>${esc(rotuloPV(S.emb.pv))}</b> ` +
+             `ficam registradas apenas como cancelada.`,
+      ok: 'Cancelar embalagem', okCls: 'btn-red', cancelar: 'Voltar', onOk: cancelarEmbalagem });
+  },
+
   sincronizar(manual){ sincronizar(manual); },
   exportar(q){ exportarCSV(q); },
   backup(){
@@ -1651,6 +2747,10 @@ window.EXP = EXP;
 
 /* ── CRONÔMETRO ───────────────────────────────────────────────────────── */
 setInterval(() => {
+  if(S.emb && S.tela === 'emb'){
+    const t = document.querySelector('#sc-emb .hero-timer');
+    if(t) t.textContent = fmtDur(Date.now() - S.emb.inicio);
+  }
   if(!S.ativa) return;
   const ms = Date.now() - S.ativa.inicio;
   const t1 = $('sep-timer'); if(t1 && S.tela === 'sep') t1.textContent = fmtDur(ms);
@@ -1668,13 +2768,13 @@ document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible'){ render(); sincronizar(); }
 });
 window.addEventListener('beforeunload', e => {
-  if(S.ativa){ e.preventDefault(); e.returnValue = ''; }
+  if(S.ativa || S.emb){ e.preventDefault(); e.returnValue = ''; }
 });
 
 /* ── BOOT ─────────────────────────────────────────────────────────────── */
 carregar();
 $('top-logo').src = 'data:image/png;base64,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';
-EXP.go(S.ativa ? 'sep' : 'home');
+EXP.go(S.emb ? 'emb' : S.ativa ? 'sep' : 'home');
 sincronizar();
 
 // Destrava o áudio no primeiro toque (política de autoplay dos navegadores).

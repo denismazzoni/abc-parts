@@ -13,6 +13,11 @@
  *   {action:'separacao', abaSeparacao, abaItens, separacao:{...}, itens:[{...}]}
  *       Grava/atualiza uma separação e seus itens (upsert pelo ID — reenviar
  *       a mesma separação não duplica linhas).
+ *   {action:'embalagem', abaEmbalagem, abaItens, abaVolumes,
+ *    embalagem:{...}, itens:[{...}], volumes:[{...}]}
+ *       Grava/atualiza uma embalagem, seus itens conferidos e seus volumes,
+ *       com a mesma regra de upsert. As fotos NÃO vêm por aqui: ficam no
+ *       aparelho e a planilha registra só que existem.
  *   {sheet, row, data:{coluna: valor}}
  *       Atualiza a linha cuja primeira coluna vale `row`. Mantido por ser um
  *       formato genérico de atualização, útil para outras abas da planilha.
@@ -48,6 +53,7 @@ function doPost(e) {
     var req = JSON.parse(corpo);
 
     if (req.action === 'separacao') return _json(gravarSeparacao(req));
+    if (req.action === 'embalagem') return _json(gravarEmbalagem(req));
     if (req.sheet && req.data)      return _json(atualizarLinha(req));
 
     return _json({ ok: false, erro: 'acao_desconhecida' });
@@ -76,6 +82,31 @@ function gravarSeparacao(req) {
   }
 
   return { ok: true, id: sep.ID, itens: itens.length };
+}
+
+/* ── EMBALAGEM ─────────────────────────────────────────────────────────── */
+
+function gravarEmbalagem(req) {
+  var ss = _planilha();
+  var emb = req.embalagem || {};
+  var itens = req.itens || [];
+  var volumes = req.volumes || [];
+
+  var abaEmb = _aba(ss, req.abaEmbalagem || 'Embalagem', _cabecalho(emb));
+  _upsert(abaEmb, emb, 'ID');
+
+  if (itens.length) {
+    var abaIt = _aba(ss, req.abaItens || 'Embalagem_Itens', _cabecalho(itens[0]));
+    _apagarPor(abaIt, 'ID_Embalagem', emb.ID);
+    _acrescentar(abaIt, itens);
+  }
+  if (volumes.length) {
+    var abaVol = _aba(ss, req.abaVolumes || 'Embalagem_Volumes', _cabecalho(volumes[0]));
+    _apagarPor(abaVol, 'ID_Embalagem', emb.ID);
+    _acrescentar(abaVol, volumes);
+  }
+
+  return { ok: true, id: emb.ID, itens: itens.length, volumes: volumes.length };
 }
 
 function _cabecalho(obj) {

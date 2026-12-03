@@ -127,6 +127,72 @@ foca no quadrado central da mira; a cada 4 análises varre o quadro inteiro,
 para não ignorar um código pouco fora da mira. Em teste com câmera simulada,
 a leitura levou ~200–270 ms.
 
+## Embalagem
+
+Segunda etapa, no setor de embalagem. Aparece na aba **Embalagem**, que lista
+os PVs já separados aguardando — ou aceita a leitura do QR de qualquer PV.
+
+### Por item
+
+1. **Ler o código do item** que vai receber a etiqueta final.
+2. **Aplicar a etiqueta** no produto.
+3. **Ler a etiqueta para conferir.** A leitura tem que dar o **mesmo código**
+   do passo 1. Se der outro, o app **bloqueia**, mostra o esperado e o lido, e
+   o item não entra na lista — é exatamente o caso de etiqueta no produto
+   errado. Dá para reler ou trocar de item.
+4. **Foto** do item embalado. A câmera abre sozinha quando a etiqueta confere
+   (desligável em Config). Há a opção de registrar sem foto.
+
+Quando o PV veio de uma separação registrada no app, a embalagem herda a lista
+de rastreabilidades esperadas: itens fora dela entram marcados como **fora da
+separação**, e ao finalizar o app avisa quantos itens separados ficaram sem
+embalar.
+
+### Volumes
+
+A etiqueta da caixa sai no fim do processo, já com os volumes. Cada leitura em
+**Volumes** registra uma caixa do PV. Um PV pode ter vários volumes, e um PV
+sem caixa simplesmente não tem volume registrado.
+
+### Fotos
+
+Ficam **no aparelho**, no IndexedDB — o `localStorage` não comporta imagem.
+São reduzidas para 1280 px de largura e JPEG de qualidade 0,72, o que costuma
+dar 100–250 KB por foto.
+
+**As fotos não vão para o Sheets.** A planilha registra apenas que a foto
+existe e o identificador local dela. Isso é uma decisão, com uma consequência
+que vale repetir: se o celular for trocado, limpo ou perder os dados do site
+sem alguém exportar antes, **as fotos se perdem**. Para tirá-las de lá:
+
+- no detalhe de uma embalagem, o botão **Fotos** baixa um ZIP daquele PV;
+- em Config, **Exportar ZIP** baixa todas as fotos do aparelho.
+
+Config mostra quantas fotos estão guardadas e quanto espaço ocupam, e tem
+**Limpar enviadas**, que apaga só as fotos de embalagens que o Sheets já
+registrou — as pendentes ficam, porque são a única cópia do que ainda não foi
+enviado.
+
+### Abas no Sheets
+
+Criadas sozinhas na primeira gravação, com o mesmo upsert por ID das demais.
+
+**`Embalagem`** — uma linha por PV embalado:
+
+`ID` · `PV` · `ID_Separacao` · `Operador` · `Data` · `Inicio` · `Fim` ·
+`Duracao_seg` · `Duracao` · `Qtd_Itens` · `Qtd_Volumes` · `Itens_Com_Foto` ·
+`Status` · `Observacao`
+
+**`Embalagem_Itens`** — uma linha por item conferido:
+
+`ID_Embalagem` · `PV` · `Seq` · `Rastreabilidade` · `Etiqueta_Final` ·
+`Conferido` · `Fora_Da_Separacao` · `Foto` · `Foto_ID` · `Data_Hora` ·
+`Duracao_seg` · `Operador`
+
+**`Embalagem_Volumes`** — uma linha por caixa:
+
+`ID_Embalagem` · `PV` · `Seq` · `Codigo_Volume` · `Data_Hora` · `Operador`
+
 ## Design
 
 A apresentação segue os catálogos de design da ABC Parts (navegação, tabelas,
@@ -174,6 +240,12 @@ tabelas de rastreabilidade e campos secundários.
   pelo jsQR. QR Code comum, de qualquer versão, é lido normalmente — se a
   etiqueta for gerada por um sistema que ofereça as duas opções, mantenha o QR
   padrão.
+- Só uma separação e uma embalagem ficam abertas por vez, por aparelho.
+- As fotos vivem só no aparelho que as tirou: outro celular não as vê, e
+  limpar os dados do site apaga todas. Exportar o ZIP é o único backup.
+- Um item só é dado como conferido quando as duas leituras batem. Não há
+  caminho para registrar divergência como aceita — se a etiqueta final da ABC
+  Parts passar a ter código próprio, esta regra precisa mudar.
 - Só uma separação fica aberta por vez, por aparelho. Ler o QR de outro PV com
   uma separação em andamento não descarta o trabalho: o app pede para
   finalizar ou cancelar antes.
